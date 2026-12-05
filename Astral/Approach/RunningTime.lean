@@ -26,6 +26,10 @@ cluster or `S` and an allowed cluster; step 2 charges `n` for each pair of an al
 and a node of a gene tree; step 3 charges `1` for each pair `A' ⊂ A`. The nodes of a gene tree are
 its tripartitions (`Astral.vertices`).
 
+An allowed tripartition `(A'|A - A'|S - A)` is the pair `(A, A')`, and also the pair `(A, A - A')`:
+the counts charge both, which at most doubles them. Step 3 charges `A = S` too, whose value `C(S)`
+the dynamic program computes last; the supplement speaks of "every `A ∈ X*`".
+
 The bounds need at least one gene tree: with none, step 1 still costs `O(nx²)`, which the
 supplement's sum `O(x² + n²kx²) = O(n²kx²)` absorbs into the weights. The gene trees are binary, as
 in the supplement: step 2 compares each allowed tripartition with the tripartitions of the gene
@@ -79,7 +83,7 @@ theorem card_filter_notMem {T : Finset (Finset X)} (hT : IsBinaryTree T) (hX : 2
       exact mem_filter.2 ⟨hU.compl_mem hB, by simpa using hr⟩
   omega
 
-/-- An unrooted binary tree on `n` species has at most `n` nodes (exactly `n - 2` when `n ≥ 2`). -/
+/-- An unrooted binary tree on `n` species has at most `n` nodes. -/
 theorem card_vertices_le {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     #(vertices T) ≤ Fintype.card X := by
   have hU := hT.isUnrootedTree

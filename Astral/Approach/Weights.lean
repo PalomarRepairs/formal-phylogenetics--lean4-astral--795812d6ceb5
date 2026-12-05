@@ -687,7 +687,7 @@ theorem per_tree {g : Finset (Finset X)} (hg : IsBinaryTree g) {A₁ A₂ A₃ :
         have : q ∈ s.taxa \ Q := by rw [hReq, e]; exact hq
         exact (mem_sdiff.1 this).2 hq
       obtain ⟨u, v, -, hf, hsep, -⟩ :=
-        lemma1 hg hd hab (hQeq ▸ hQ) (by rw [← hQeq]; exact hne)
+        lemma1 hg.isUnrootedTree hd hab (hQeq ▸ hQ) (by rw [← hQeq]; exact hne)
       have hu : u ∈ vertices g := by
         have : u ∈ (vertices g).filter (fun P => IsAnchoredAtVertex P s) := by
           rw [hf]

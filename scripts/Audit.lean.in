@@ -49,7 +49,8 @@ namespace Audit
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("Degnan 2013, four taxa", ``External.Degnan2013.unrootedDist_lt_matching)]
+  [("Degnan 2013, four taxa", ``External.Degnan2013.unrootedDist_lt_matching),
+   ("Allman et al. 2011, Lemma 5", ``External.Allman2011.lemma5)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=

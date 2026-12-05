@@ -154,13 +154,21 @@ theorem IsAnchoredAtVertex.displays {T P : Finset (Finset X)} (hV : IsVertexPart
 /-- **Lemma 1** (`supp:lemma1`, Mirarab et al. 2014, Supplement, Section 1). For each quartet tree
 `x₁x₂|y₁y₂` induced by an unrooted binary tree, there are exactly two nodes `u` and `v` where the
 quartet tree maps: `Tri(u)` has `x₁` on one side, `x₂` on another side, and `y₁, y₂` on the third
-side, and `Tri(v)` has `y₁` on one side, `y₂` on another side, and `x₁, x₂` on the third side. -/
-theorem lemma1 {T : Finset (Finset X)} (hT : IsBinaryTree T) {s : QuartetTree X}
+side, and `Tri(v)` has `y₁` on one side, `y₂` on another side, and `x₁, x₂` on the third side.
+
+As in the supplement, `u` is the node where the path from `x₂` joins the path from `x₁` to `y₁`,
+and `v` the node where the path from `y₂` joins the path from `y₁` to `x₁`. The supplement's step
+"it is easy to show that the paths from `x₁` and `x₂` to `y₂` first join each other at the same
+exact node `u`" is the fact that `y₁` and `y₂` lie on one side of `Tri(u)`: the side of the tree
+that separates the two cherries of the quartet tree has `x₁` and `x₂`, which `u` separates, so its
+complement, which holds `y₁` and `y₂`, lies on one side of `u`. Then `u ≠ v`, since `v` separates
+`y₁` from `y₂`. The argument does not use that the tree is binary: the statement holds for every
+unrooted tree that induces the quartet tree, at its nodes of degree three or more. -/
+theorem lemma1 {T : Finset (Finset X)} (hU : IsUnrootedTree T) {s : QuartetTree X}
     (hs : Displays T s) {x₁ x₂ y₁ y₂ : X} (hx : ({x₁, x₂} : Finset X) ∈ s.val)
     (hy : ({y₁, y₂} : Finset X) ∈ s.val) (hxy : ({x₁, x₂} : Finset X) ≠ {y₁, y₂}) :
     ∃ u v, u ≠ v ∧ (vertices T).filter (fun P => IsAnchoredAtVertex P s) = {u, v} ∧
       Separates u x₁ x₂ {y₁, y₂} ∧ Separates v y₁ y₂ {x₁, x₂} := by
-  have hU := hT.isUnrootedTree
   -- the cherries
   have hyx : s.taxa \ {x₁, x₂} = {y₁, y₂} := by
     have h := s.eq_pair_of_mem hx
@@ -633,7 +641,7 @@ theorem two_nodes {T : Finset (Finset X)} (hT : IsBinaryTree T) {q : Finset X} (
   have hne : ({x₁, x₂} : Finset X) ≠ {y₁, y₂} := fun h => by
     rw [h] at hdj
     simp at hdj
-  obtain ⟨u, v, huv, hf, -, -⟩ := lemma1 hT hd (by rw [hPQ]; simp) (by rw [hPQ]; simp) hne
+  obtain ⟨u, v, huv, hf, -, -⟩ := lemma1 hT.isUnrootedTree hd (by rw [hPQ]; simp) (by rw [hPQ]; simp) hne
   rw [hf, card_pair huv]
 
 /-- **Mapped by the leaf set, in general** (`supp:mapped:counterexample`). The supplement's

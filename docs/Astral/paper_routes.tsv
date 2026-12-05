@@ -31,9 +31,10 @@ supp:cor1	corollary	1	supp:thm1
 thm1:time	claim	1	supp:thm1
 thm1:default	claim	1	supp:cor1
 degnan2013:four	theorem	0
+allman2011:lem:margin	lemma	0
 thm2:quartet	claim	1	degnan2013:four
 thm2:unique	claim	1	thm2:quartet
-thm2:gene-tree	claim	1
+thm2:gene-tree	claim	0
 thm2	theorem	1	thm2:unique,thm2:gene-tree,thm1,exact-version
 thm2-note	claim	0
 median	claim	0

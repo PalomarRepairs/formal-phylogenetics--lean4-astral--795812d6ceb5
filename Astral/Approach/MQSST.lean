@@ -44,8 +44,8 @@ def bipartition (A : Finset X) : Finset (Finset X) := {A, Aᶜ}
 def IsBipartition (b : Finset (Finset X)) : Prop :=
   ∃ A : Finset X, A.Nonempty ∧ Aᶜ.Nonempty ∧ b = bipartition A
 
-/-- `X*`, the sets that are a side of a bipartition of `𝒳` (Mirarab et al. 2014, Section 2:
-"`A ∈ X*` if and only if the bipartition `(A|S - A) ∈ X`"). -/
+/-- `X*` (`xstar`), the sets that are a side of a bipartition of `𝒳` (Mirarab et al. 2014,
+Section 2: "`A ∈ X*` if and only if the bipartition `(A|S - A) ∈ X`"). -/
 def sides (𝒳 : Finset (Finset (Finset X))) : Finset (Finset X) := 𝒳.biUnion id
 
 /-- The tree `T` draws its bipartitions from `𝒳`: "for every edge `e` in `T`, the deletion of `e`

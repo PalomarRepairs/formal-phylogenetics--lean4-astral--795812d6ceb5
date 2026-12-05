@@ -412,7 +412,7 @@ theorem card_filter_isAnchorOf_erase_eq {H : Finset (Finset X)} (hH : IsHierarch
     obtain ⟨y₁, y₂, -, rfl⟩ := card_eq_two.1 hQ
     have hPQ : ({x₁, x₂} : Finset X) ≠ {y₁, y₂} := fun e =>
       disjoint_left.1 hd (mem_insert_self x₁ _) (e ▸ mem_insert_self x₁ _)
-    obtain ⟨u, v, huv, he, -, -⟩ := lemma1 hT hs (by rw [hsv]; simp) (by rw [hsv]; simp) hPQ
+    obtain ⟨u, v, huv, he, -, -⟩ := lemma1 hT.isUnrootedTree hs (by rw [hsv]; simp) (by rw [hsv]; simp) hPQ
     rw [he, card_pair huv]
   · rw [card_eq_zero, filter_eq_empty_iff]
     exact fun P hP => not_isAnchoredAtVertex_of_not_displays hs hP

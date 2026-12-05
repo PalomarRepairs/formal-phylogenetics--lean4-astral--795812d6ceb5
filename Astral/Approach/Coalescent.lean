@@ -4,7 +4,7 @@ public import Astral.Approach.MQSST
 public import Astral.External.Degnan2013.FourTaxa
 public import Phylogenetics.MSC.Defs
 public import Mathlib.Probability.Independence.Basic
-public import Allman2011.Identifiability.Lemma5
+public import Astral.External.Allman2011.Lemma5
 public import Allman2011.Model
 public import Mathlib.Probability.ProductMeasure
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -181,15 +181,15 @@ theorem displays_restrictSplits_iff {S : Finset X} (hS : #S = 4) (T : Finset (Fi
     · right
       rw [subtype_eq_subtype_iff, mem_singleton.1 h, inter_eq_left.2 sdiff_subset]
 
-/-- **Marginalization** (Allman, Degnan, Rhodes 2011, Lemma 5). The probability that a gene tree
-displays a quartet tree on the four species `S` is the probability that a gene tree of the species
-tree restricted to `S` displays it. -/
+/-- **Marginalization**, by Lemma 5 of Allman, Degnan, Rhodes 2011 (`External.Allman2011.lemma5`).
+The probability that a gene tree displays a quartet tree on the four species `S` is the probability
+that a gene tree of the species tree restricted to `S` displays it. -/
 theorem sum_displays_eq_restrict (σ : SpeciesTree X) {S : Finset X} (hS : #S = 4)
     (hSne : S.Nonempty) {x : QuartetTree X} (hx : x.taxa = S) {P : Finset X} (hP : P ∈ x.val) :
     (∑ T, if Displays T x then σ.unrootedDist id T else 0) =
       ∑ T', if Displays T' (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) then
         (σ.restrict S hSne).unrootedDist id T' else 0 := by
-  simp_rw [Allman2011.lemma5 σ S hSne]
+  simp_rw [External.Allman2011.lemma5 σ S hSne]
   have h : ∀ T' : Finset (Finset S),
       (if Displays T' (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) then
         ∑ T, (if restrictSplits S T = T' then σ.unrootedDist id T else 0) else 0) =
@@ -280,7 +280,11 @@ theorem four_sum_displays {Y : Type*} [Fintype Y] [DecidableEq Y] (hY : Fintype.
 
 /-- **The quartet trees of the species tree are the most probable** (`thm2:quartet`, Mirarab et al.
 2014, proof of Theorem 2). For a binary species tree `σ`, each quartet tree induced by `σ` has
-higher probability, as a quartet tree of a gene tree, than either of its two alternatives. -/
+higher probability, as a quartet tree of a gene tree, than either of its two alternatives. The paper
+applies Degnan's four-taxon statement (`External.Degnan2013.unrootedDist_lt_matching`) to each set
+of four species; the gene trees restricted to four species follow the coalescent on the restricted
+species tree by Lemma 5 of Allman, Degnan, Rhodes 2011 (`External.Allman2011.lemma5`), which the
+paper uses without citing it. -/
 theorem quartet_prob_lt {σ : SpeciesTree X} (hσ : σ.IsBinary) {s r : QuartetTree X}
     (hs : Displays (unroot σ.clusters) s) (hr : r ∈ s.alternatives) :
     displayCF (σ.rootedDist id) unroot r < displayCF (σ.rootedDist id) unroot s := by

@@ -21,6 +21,7 @@ import all Astral.Approach.Weights
 import all Astral.Basic.Finset
 import all Astral.Bridge
 import all Astral.Defs
+import all Astral.External.Allman2011.Lemma5
 import all Astral.External.Degnan2013.FourTaxa
 import all Astral.Solution
 import all Phylogenetics
@@ -243,7 +244,8 @@ namespace Audit
 general, in `Basic/`, and, in a conditional formalization, the propositions assumed as hypotheses.
 The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
-  [("Degnan 2013, four taxa", ``External.Degnan2013.unrootedDist_lt_matching)]
+  [("Degnan 2013, four taxa", ``External.Degnan2013.unrootedDist_lt_matching),
+   ("Allman et al. 2011, Lemma 5", ``External.Allman2011.lemma5)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
