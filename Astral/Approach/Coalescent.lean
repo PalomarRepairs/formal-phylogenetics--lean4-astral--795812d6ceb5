@@ -4,6 +4,8 @@ public import Astral.Approach.MQSST
 public import Astral.External.Degnan2013.FourTaxa
 public import Phylogenetics.MSC.Defs
 public import Mathlib.Probability.Independence.Basic
+public import Allman2011.Identifiability.Lemma5
+public import Phylogenetics.MSC.Small
 
 /-!
 # Gene trees under the multispecies coalescent
@@ -62,12 +64,246 @@ def geneTrees {Ω : Type*} (G : ℕ → Ω → Finset (Finset X)) (k : ℕ) (ω 
     Fin k → Finset (Finset X) :=
   fun i => unroot (G i ω)
 
+/-- The probability that a gene tree displays `x`, as a sum over unrooted gene trees. -/
+theorem displayCF_eq_sum (σ : SpeciesTree X) (x : QuartetTree X) :
+    displayCF (σ.rootedDist id) unroot x =
+      ∑ T, if Displays T x then σ.unrootedDist id T else 0 := by
+  unfold displayCF SpeciesTree.unrootedDist
+  have h : ∀ T : Finset (Finset X), (if Displays T x then
+      ∑ G, (if unroot G = T then σ.rootedDist id G else 0) else 0) =
+      ∑ G, if unroot G = T ∧ Displays T x then σ.rootedDist id G else 0 := by
+    intro T
+    split_ifs with hT
+    · exact sum_congr rfl fun G _ => by simp [hT]
+    · simp [hT]
+  simp_rw [h]
+  rw [sum_comm]
+  refine sum_congr rfl fun G _ => ?_
+  rw [Finset.sum_eq_single (unroot G)]
+  · simp
+  · intro T _ hT
+    rw [if_neg]
+    exact fun h => hT h.1.symm
+  · simp
+
+omit [Fintype X] in
+/-- Two sets have the same trace on `S` exactly when they have the same restriction to `S`. -/
+theorem subtype_eq_subtype_iff (S A B : Finset X) :
+    A.subtype (· ∈ S) = B.subtype (· ∈ S) ↔ A ∩ S = B ∩ S := by
+  rw [← filter_mem_eq_inter, ← filter_mem_eq_inter, ← subtype_map, ← subtype_map]
+  exact (map_inj).symm
+
+/-- A cherry `P` on four species `S`, as a quartet tree on the subtype `S`. -/
+def toSubtype (S : Finset X) (hS : #S = 4) (P : Finset X) (hP : P ⊆ S) (h2 : #P = 2) :
+    QuartetTree S :=
+  quartetOfCherry univ (P.subtype (· ∈ S)) (by rw [card_univ, Fintype.card_coe, hS])
+    (subset_univ _) (by rw [card_subtype, filter_mem_eq_inter, inter_eq_left.2 hP, h2])
+
+/-- **Displaying, through the restriction to four species.** A family of sides displays a quartet
+tree on `S` exactly when its restriction to `S` displays it. -/
+theorem displays_restrictSplits_iff {S : Finset X} (hS : #S = 4) (T : Finset (Finset X))
+    {x : QuartetTree X} (hx : x.taxa = S) {P : Finset X} (hP : P ∈ x.val) :
+    Displays (restrictSplits S T) (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) ↔
+      Displays T x := by
+  have hPS : P ⊆ S := hx ▸ x.subset_taxa hP
+  have hval := x.eq_pair_of_mem hP
+  rw [hx] at hval
+  have hcomp : (univ : Finset S) \ P.subtype (· ∈ S) = (S \ P).subtype (· ∈ S) := by
+    ext ⟨y, hy⟩
+    simp [hy]
+  unfold Displays
+  simp only [toSubtype, quartetOfCherry_taxa, inter_univ, quartetOfCherry_val, mem_insert,
+    mem_singleton, mem_restrictSplits]
+  rw [hcomp]
+  constructor
+  · rintro ⟨C, ⟨A, hA, -, -, rfl⟩, h⟩
+    refine ⟨A, hA, ?_⟩
+    rw [hx, hval]
+    rcases h with h | h
+    · rw [subtype_eq_subtype_iff, inter_eq_left.2 hPS] at h
+      rw [h]
+      simp
+    · rw [subtype_eq_subtype_iff, inter_eq_left.2 sdiff_subset] at h
+      rw [h]
+      simp
+  · rintro ⟨A, hA, h⟩
+    rw [hx, hval] at h
+    have hne : ∀ {D : Finset X}, D ∈ ({P, S \ P} : Finset (Finset X)) → D.Nonempty := by
+      intro D hD
+      rw [← hval] at hD
+      rw [← card_pos, x.card_of_mem hD]
+      norm_num
+    have hA1 : (A ∩ S).Nonempty := hne h
+    have hA2 : (Aᶜ ∩ S).Nonempty := by
+      have : S \ (A ∩ S) ∈ ({P, S \ P} : Finset (Finset X)) := by
+        rcases mem_insert.1 h with h | h
+        · rw [h]
+          simp
+        · rw [mem_singleton.1 h, sdiff_sdiff_right_self, inf_eq_inter, inter_eq_right.2 hPS]
+          simp
+      obtain ⟨y, hy⟩ := hne this
+      exact ⟨y, mem_inter.2 ⟨mem_compl.2 fun h' => (mem_sdiff.1 hy).2 (mem_inter.2 ⟨h', (mem_sdiff.1 hy).1⟩),
+        (mem_sdiff.1 hy).1⟩⟩
+    refine ⟨_, ⟨A, hA, hA1, hA2, rfl⟩, ?_⟩
+    rcases mem_insert.1 h with h | h
+    · left
+      rw [subtype_eq_subtype_iff, h, inter_eq_left.2 hPS]
+    · right
+      rw [subtype_eq_subtype_iff, mem_singleton.1 h, inter_eq_left.2 sdiff_subset]
+
+/-- **Marginalization** (Allman, Degnan, Rhodes 2011, Lemma 5). The probability that a gene tree
+displays a quartet tree on the four species `S` is the probability that a gene tree of the species
+tree restricted to `S` displays it. -/
+theorem sum_displays_eq_restrict (σ : SpeciesTree X) {S : Finset X} (hS : #S = 4)
+    (hSne : S.Nonempty) {x : QuartetTree X} (hx : x.taxa = S) {P : Finset X} (hP : P ∈ x.val) :
+    (∑ T, if Displays T x then σ.unrootedDist id T else 0) =
+      ∑ T', if Displays T' (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) then
+        (σ.restrict S hSne).unrootedDist id T' else 0 := by
+  simp_rw [Allman2011.lemma5 σ S hSne]
+  have h : ∀ T' : Finset (Finset S),
+      (if Displays T' (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) then
+        ∑ T, (if restrictSplits S T = T' then σ.unrootedDist id T else 0) else 0) =
+      ∑ T, if restrictSplits S T = T' ∧
+          Displays T' (toSubtype S hS P (hx ▸ x.subset_taxa hP) (x.card_of_mem hP)) then
+        σ.unrootedDist id T else 0 := by
+    intro T'
+    split_ifs with hT
+    · exact sum_congr rfl fun T _ => by simp [hT]
+    · simp [hT]
+  simp_rw [h]
+  rw [sum_comm]
+  refine sum_congr rfl fun T _ => ?_
+  rw [Finset.sum_eq_single (restrictSplits S T)]
+  · simp only [true_and]
+    exact if_congr (displays_restrictSplits_iff hS T hx hP).symm rfl rfl
+  · intro T' _ hT'
+    rw [if_neg]
+    exact fun h => hT' h.1.symm
+  · simp
+
+/-- On four species, the tree with the split `P | Pᶜ` displays the quartet tree with the cherry
+`P`. -/
+theorem displays_treeOfClusters {Y : Type*} [Fintype Y] [DecidableEq Y] (hY : Fintype.card Y = 4)
+    (y : QuartetTree Y) {P : Finset Y} (hP : P ∈ y.val) : Displays (treeOfClusters {P}) y := by
+  have hP2 := y.card_of_mem hP
+  have hPne : P.Nonempty := card_pos.1 (by omega)
+  have hPu : P ≠ univ := fun e => by
+    rw [e, card_univ] at hP2
+    omega
+  have htaxa : y.taxa = univ := eq_univ_of_card _ (by rw [y.card_taxa, hY])
+  exact ⟨P, (External.Degnan2013.mem_treeOfClusters_singleton (by omega) hPne hPu P).2 (Or.inl rfl),
+    by rw [htaxa, inter_univ]; exact hP⟩
+
+/-- On four species, the probability that a gene tree displays the quartet tree with the cherry `P`
+is the probability of the unrooted gene tree with the split `P | Pᶜ`. -/
+theorem four_sum_displays {Y : Type*} [Fintype Y] [DecidableEq Y] (hY : Fintype.card Y = 4)
+    (τ : SpeciesTree Y) (y : QuartetTree Y) {P : Finset Y} (hP : P ∈ y.val) :
+    (∑ T, if Displays T y then τ.unrootedDist id T else 0) = τ.unrootedDist id (treeOfClusters {P}) := by
+  have hY2 : 2 ≤ Fintype.card Y := by omega
+  have hP2 := y.card_of_mem hP
+  have hPne : P.Nonempty := card_pos.1 (by omega)
+  have hPu : P ≠ univ := fun e => by
+    rw [e, card_univ] at hP2
+    omega
+  have htaxa : y.taxa = univ := eq_univ_of_card _ (by rw [y.card_taxa, hY])
+  have hval : y.val = {P, Pᶜ} := by
+    rw [y.eq_pair_of_mem hP, htaxa, ← compl_eq_univ_sdiff]
+  have hdisp : Displays (treeOfClusters {P}) y := displays_treeOfClusters hY y hP
+  rw [Finset.sum_eq_single (treeOfClusters {P})]
+  · simp [hdisp]
+  · intro T _ hT
+    split_ifs with hD
+    · by_contra hne
+      have : ∃ B : Finset Y, #B = 2 ∧ T = treeOfClusters {B} := by
+        by_contra hno
+        push Not at hno
+        exact hne (Allman2011.four_unrootedDist_eq_zero hY τ T fun B hB e => hno B hB e)
+      obtain ⟨B, hB2, rfl⟩ := this
+      obtain ⟨C, hC, hCy⟩ := hD
+      rw [htaxa, inter_univ, hval] at hCy
+      have hC2 : #C = 2 := by
+        rcases mem_insert.1 hCy with rfl | h
+        · exact hP2
+        · rw [mem_singleton.1 h, card_compl, hY, hP2]
+      have hBne : B.Nonempty := card_pos.1 (by omega)
+      have hBu : B ≠ univ := fun e => by
+        rw [e, card_univ] at hB2
+        omega
+      have hCc : #Cᶜ = 2 := by rw [card_compl, hY, hC2]
+      rcases (External.Degnan2013.mem_treeOfClusters_singleton hY2 hBne hBu C).1 hC with
+        rfl | rfl | h | h
+      · rcases mem_insert.1 hCy with h | h
+        · exact hT (by rw [h])
+        · rw [mem_singleton.1 h] at hT
+          exact hT (External.Degnan2013.treeOfClusters_compl hY2 hPne hPu)
+      · rcases mem_insert.1 hCy with h | h
+        · rw [← h, External.Degnan2013.treeOfClusters_compl hY2 hBne hBu] at hT
+          exact hT rfl
+        · have : B = P := by
+            have := congrArg compl (mem_singleton.1 h)
+            rwa [compl_compl, compl_compl] at this
+          exact hT (by rw [this])
+      · omega
+      · omega
+    · rfl
+  · simp
+
 /-- **The quartet trees of the species tree are the most probable** (`thm2:quartet`, Mirarab et al.
 2014, proof of Theorem 2). For a binary species tree `σ`, each quartet tree induced by `σ` has
 higher probability, as a quartet tree of a gene tree, than either of its two alternatives. -/
 theorem quartet_prob_lt {σ : SpeciesTree X} (hσ : σ.IsBinary) {s r : QuartetTree X}
     (hs : Displays (unroot σ.clusters) s) (hr : r ∈ s.alternatives) :
     displayCF (σ.rootedDist id) unroot r < displayCF (σ.rootedDist id) unroot s := by
-  sorry
+  set S := s.taxa with hSdef
+  have hS4 : #S = 4 := s.card_taxa
+  have hSne : S.Nonempty := card_pos.1 (by omega)
+  have hrS : r.taxa = S := (QuartetTree.mem_alternatives.1 hr).1
+  have hrs : r ≠ s := (QuartetTree.mem_alternatives.1 hr).2
+  obtain ⟨P, Q, hsv, -, -, -, -⟩ := s.exists_eq_pair
+  have hP : P ∈ s.val := by rw [hsv]; simp
+  obtain ⟨Pr, Qr, hrv, -, -, -, -⟩ := r.exists_eq_pair
+  have hPr : Pr ∈ r.val := by rw [hrv]; simp
+  have hτ : (σ.restrict S hSne).IsBinary := SpeciesTree.restrict_isBinary hσ S hSne
+  have hY : Fintype.card S = 4 := by rw [Fintype.card_coe, hS4]
+  -- the probabilities, on the species tree restricted to `S`
+  have hr_eq : displayCF (σ.rootedDist id) unroot r = (σ.restrict S hSne).unrootedDist id
+      (treeOfClusters {Pr.subtype (· ∈ S)}) := by
+    rw [displayCF_eq_sum, sum_displays_eq_restrict σ hS4 hSne hrS hPr,
+      four_sum_displays hY _ _ (P := Pr.subtype (· ∈ S)) (by simp [toSubtype])]
+  have hs_eq : displayCF (σ.rootedDist id) unroot s = ∑ T', if Displays T'
+      (toSubtype S hS4 P (s.subset_taxa hP) (s.card_of_mem hP)) then
+        (σ.restrict S hSne).unrootedDist id T' else 0 := by
+    rw [displayCF_eq_sum, sum_displays_eq_restrict σ hS4 hSne rfl hP]
+  -- the species tree's own topology on `S` displays the quartet tree of `s`
+  have hmatch : Displays (unroot (σ.restrict S hSne).clusters)
+      (toSubtype S hS4 P (s.subset_taxa hP) (s.card_of_mem hP)) := by
+    rw [SpeciesTree.restrict_unroot]
+    exact (displays_restrictSplits_iff hS4 _ rfl hP).2 hs
+  have hne : treeOfClusters {Pr.subtype (· ∈ S)} ≠ unroot (σ.restrict S hSne).clusters := by
+    intro e
+    have hd : Displays (unroot (σ.restrict S hSne).clusters)
+        (toSubtype S hS4 Pr (hrS ▸ r.subset_taxa hPr) (r.card_of_mem hPr)) := by
+      rw [← e]
+      exact displays_treeOfClusters hY _ (by simp [toSubtype])
+    rw [SpeciesTree.restrict_unroot] at hd
+    have hdr := (displays_restrictSplits_iff hS4 _ hrS hPr).1 hd
+    exact hrs (IsUnrootedTree.displays_unique ⟨σ.clusters, σ.isHierarchy, rfl⟩ hdr hs
+      (by rw [hrS]))
+  have hlt := External.Degnan2013.unrootedDist_lt_matching hY _ hτ hne
+  have hle : (σ.restrict S hSne).unrootedDist id (unroot (σ.restrict S hSne).clusters) ≤
+      ∑ T', if Displays T' (toSubtype S hS4 P (s.subset_taxa hP) (s.card_of_mem hP)) then
+        (σ.restrict S hSne).unrootedDist id T' else 0 := by
+    have := single_le_sum (f := fun T' => if Displays T'
+        (toSubtype S hS4 P (s.subset_taxa hP) (s.card_of_mem hP)) then
+          (σ.restrict S hSne).unrootedDist id T' else 0)
+      (fun T' _ => by
+        split_ifs
+        · exact Allman2011.unrootedDist_nonneg _ _ _
+        · exact le_rfl) (mem_univ (unroot (σ.restrict S hSne).clusters))
+    simp only [hmatch, ↓reduceIte] at this
+    exact this
+  rw [hr_eq, hs_eq]
+  linarith
+
 
 end Astral
