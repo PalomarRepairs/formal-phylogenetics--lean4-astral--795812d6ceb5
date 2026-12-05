@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Astral.Challenge",
+  "solution_module": "Astral.Solution",
+  "theorem_names": [
+    "AstralChallenge.theorem1",
+    "AstralChallenge.theorem1_time",
+    "AstralChallenge.theorem1_default",
+    "AstralChallenge.theorem2_exact",
+    "AstralChallenge.theorem2_default",
+    "AstralChallenge.exists_isMSCSample",
+    "AstralChallenge.rootedDist_three",
+    "AstralChallenge.returns_of_forall_eq"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
