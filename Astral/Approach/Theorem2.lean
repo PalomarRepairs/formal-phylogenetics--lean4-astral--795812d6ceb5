@@ -391,6 +391,17 @@ theorem thm2_note :
     IsBinaryTree noteSpeciesTree ∧ IsBinaryTree noteGeneTree₁ ∧ IsBinaryTree noteGeneTree₂ ∧
       noteGeneTree₁ ≠ noteSpeciesTree ∧ noteGeneTree₂ ≠ noteSpeciesTree ∧
       DrawsFrom noteSpeciesTree (defaultBipartitions ![noteGeneTree₁, noteGeneTree₂]) := by
-  sorry
+  refine ⟨⟨{univ, {0, 1, 2}, {0, 1}, {3, 4}, {0}, {1}, {2}, {3}, {4}},
+      by unfold IsHierarchy; decide, by unfold unroot noteSpeciesTree; decide,
+      by unfold childClusters; decide⟩,
+    ⟨{univ, {0, 1, 3}, {0, 1}, {2, 4}, {0}, {1}, {2}, {3}, {4}},
+      by unfold IsHierarchy; decide, by unfold unroot noteGeneTree₁; decide,
+      by unfold childClusters; decide⟩,
+    ⟨{univ, {0, 1, 2}, {0, 2}, {3, 4}, {0}, {1}, {2}, {3}, {4}},
+      by unfold IsHierarchy; decide, by unfold unroot noteGeneTree₂; decide,
+      by unfold childClusters; decide⟩,
+    by decide, by decide, ?_⟩
+  unfold DrawsFrom defaultBipartitions bipartition noteSpeciesTree noteGeneTree₁ noteGeneTree₂
+  decide
 
 end Astral

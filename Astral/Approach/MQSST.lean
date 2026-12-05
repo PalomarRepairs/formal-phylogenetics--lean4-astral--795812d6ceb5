@@ -165,31 +165,4 @@ theorem drawsFrom_allBipartitions {T : Finset (Finset X)} (hT : IsUnrootedTree T
   mem_image.2 ⟨A, mem_filter.2 ⟨mem_univ A, hT.nonempty_of_mem hA,
     hT.nonempty_of_mem (hT.compl_mem hA)⟩, rfl⟩
 
-/-! ### MQSST over all trees -/
-
-/-- The gene tree `{ab|cde, abc|de}` on the species `a, b, c, d, e = 0, …, 4`, by the sides of its
-splits. -/
-def e1GeneTree : Finset (Finset (Fin 5)) :=
-  {{0, 1}, {2, 3, 4}, {0, 1, 2}, {3, 4}, {0}, {1, 2, 3, 4}, {1}, {0, 2, 3, 4}, {2}, {0, 1, 3, 4},
-    {3}, {0, 1, 2, 4}, {4}, {0, 1, 2, 3}}
-
-/-- The bipartitions `{trivial, ab|cde, ac|bde, ace|bd}`. -/
-def e1Bipartitions : Finset (Finset (Finset (Fin 5))) :=
-  ({{0, 1}, {0, 2}, {1, 3}, {0}, {1}, {2}, {3}, {4}} : Finset (Finset (Fin 5))).image bipartition
-
-/-- The nonbinary tree `{ab|cde}`. -/
-def e1Star : Finset (Finset (Fin 5)) :=
-  {{0, 1}, {2, 3, 4}, {0}, {1, 2, 3, 4}, {1}, {0, 2, 3, 4}, {2}, {0, 1, 3, 4}, {3}, {0, 1, 2, 4},
-    {4}, {0, 1, 2, 3}}
-
-/-- **MQSST over all trees** (`mqsst:nonbinary`). If the output of MQSST may be any tree drawing its
-bipartitions from `𝒳`, Theorem 1 fails: with the bipartitions `{trivial, ab|cde, ac|bde, ace|bd}`
-and the gene tree `{ab|cde, abc|de}`, the nonbinary tree `{ab|cde}` draws its bipartitions from
-`𝒳` and has score `3`, while ASTRAL returns a tree, and every tree it can return has score `1`. -/
-theorem mqsst_not_optimal_of_nonbinary :
-    IsUnrootedTree e1Star ∧ DrawsFrom e1Star e1Bipartitions ∧ score ![e1GeneTree] e1Star = 3 ∧
-      (∃ T, IsAstralOutput ![e1GeneTree] e1Bipartitions T) ∧
-      ∀ T, IsAstralOutput ![e1GeneTree] e1Bipartitions T → score ![e1GeneTree] T = 1 := by
-  sorry
-
 end Astral

@@ -642,6 +642,14 @@ theorem isMappedByLeafSet_not_isAnchoredAt :
       ({{0, 1}, {2}, {3}} : Finset (Finset (Fin 4))) ∈
         vertices ({{0, 1}, {2, 3}, {0}, {1, 2, 3}, {1}, {0, 2, 3}, {2}, {0, 1, 3}, {3}, {0, 1, 2}} :
           Finset (Finset (Fin 4))) := by
-  sorry
+  refine ⟨⟨{{0, 2}, {1, 3}}, by unfold IsQuartetTree; decide⟩, ?_, ?_, ?_, ?_⟩
+  · unfold IsMappedByLeafSet QuartetTree.taxa
+    decide
+  · unfold IsAnchoredAt IsSplitBy QuartetTree.taxa
+    decide
+  · unfold Displays QuartetTree.taxa
+    decide
+  · simp only [vertices, mem_filter, mem_univ, true_and]
+    exact ⟨by decide, by decide, by decide, by decide, by decide⟩
 
 end Astral
