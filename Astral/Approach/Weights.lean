@@ -138,6 +138,7 @@ theorem IsSplitBy.cover {E₁ E₂ E₃ : Finset X} {s : QuartetTree X} (h : IsS
       exact mem_union_left _ (mem_union_right _ hb)
   · exact mem_union_right _ (hsub (mem_sdiff.2 ⟨hx, hx'⟩))
 
+omit [Fintype X] in
 /-- **Association, by the parts that the species meet.** For three pairwise disjoint parts, a
 quartet tree is associated with `(D₁|D₂|D₃)` exactly when its species lie in the parts, each part
 meets them, and one of its cherries lies inside a part. -/
@@ -171,6 +172,7 @@ def CellAnchored (A₁ A₂ A₃ : Finset X) (t : Finset X × Finset X × Finset
     Prop :=
   IsAnchoredAt (A₁ ∩ t.1) (A₂ ∩ t.2.1) (A₃ ∩ t.2.2) s
 
+omit [Fintype X] in
 /-- The cells of a quartet tree determine the numbering. -/
 theorem eq_of_cellAnchored {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃)
     (h₂₃ : Disjoint A₂ A₃) {P : Finset (Finset X)} (hP : ∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C)
@@ -240,6 +242,7 @@ theorem card_filter_cellAnchored {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint
 def SamePart (D₁ D₂ D₃ : Finset X) (x y : X) : Prop :=
   (x ∈ D₁ ∧ y ∈ D₁) ∨ (x ∈ D₂ ∧ y ∈ D₂) ∨ (x ∈ D₃ ∧ y ∈ D₃)
 
+omit [Fintype X] in
 /-- For a quartet tree associated with `(D₁|D₂|D₃)` with its cherry `Q` inside a part, two of its
 species lie in the same part exactly when they are equal or both in `Q`. -/
 theorem IsAnchoredWith.samePart_iff {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjoint D₁ D₂)
@@ -321,6 +324,7 @@ theorem IsAnchoredWith.samePart_iff {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjo
     exact (or_rotate.trans or_rotate).trans this
   · exact gen h₁₂ h₁₃ h₂₃ hc h₁ h₂ hQ₃
 
+omit [Fintype X] in
 /-- The cherry of a quartet tree inside a part of a partition into three, with which the quartet tree
 is associated, is unique. -/
 theorem IsAnchoredWith.unique {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjoint D₁ D₂) (h₁₃ : Disjoint D₁ D₃)
@@ -345,6 +349,7 @@ theorem IsAnchoredWith.unique {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjoint D�
   · exact hyy' h2
   · exact disjoint_left.1 hdisj h2 hy'
 
+omit [Fintype X] in
 /-- The cells of a numbering of three parts of a node, with which a quartet tree is associated, give
 its cherry inside a part of the tripartition and inside a part of the node. -/
 theorem CellAnchored.isAnchoredWith {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂)
@@ -387,6 +392,7 @@ theorem CellAnchored.isAnchoredWith {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjo
     · exact Or.inr (Or.inl (h.trans inter_subset_right))
     · exact Or.inr (Or.inr (h.trans inter_subset_right))
 
+omit [Fintype X] in
 /-- A quartet tree associated with a partition `(A₁|A₂|A₃)` and with three distinct blocks
 `B₁, B₂, B₃` of a node, with the same cherry inside a part of each, is associated with the cells of
 a numbering of the blocks of the node. -/
@@ -533,6 +539,7 @@ theorem samePart_of_mem {D₁ D₂ D₃ D : Finset X} (hD : D ∈ ({D₁, D₂, 
   · exact Or.inr (Or.inl ⟨hx, hy⟩)
   · exact Or.inr (Or.inr ⟨hx, hy⟩)
 
+omit [Fintype X] in
 /-- A quartet tree associated with three distinct blocks of a node, with its cherry `Q` inside one of
 them, is split at the node: the node separates the two species of its other cherry from `Q`. -/
 theorem IsAnchoredWith.separates {P : Finset (Finset X)} {D₁ D₂ D₃ : Finset X} (h₁ : D₁ ∈ P)
@@ -586,9 +593,10 @@ theorem IsAnchoredWith.separates {P : Finset (Finset X)} {D₁ D₂ D₃ : Finse
     · exact hbQ (e' ▸ hq)
     · exact hbQ e'
 
-/-- **What `QI` counts** (`supp:QI`). For two partitions of the species into three parts, the second
-with nonempty parts, `QI(M, M')` is the number of quartet trees associated with both `M` and `M'`
-with the same cherry inside a part of each. -/
+/-- **What `QI` counts** (`supp:QI`). For three pairwise disjoint sets `M = (A₁|A₂|A₃)` and a
+partition `M'` of the species into three nonempty parts, `QI(M, M')` is the number of quartet trees
+associated with both `M` and `M'` with the same cherry inside a part of each. In the supplement `M`
+is a tripartition too; the count does not need its parts to cover the species. -/
 theorem qi_eq_card {A₁ A₂ A₃ B₁ B₂ B₃ : Finset X} (hA₁₂ : Disjoint A₁ A₂) (hA₁₃ : Disjoint A₁ A₃)
     (hA₂₃ : Disjoint A₂ A₃) (hB₁₂ : Disjoint B₁ B₂)
     (hB₁₃ : Disjoint B₁ B₃) (hB₂₃ : Disjoint B₂ B₃) (hB : B₁ ∪ B₂ ∪ B₃ = univ)
@@ -634,9 +642,9 @@ theorem qi_ne_card_anchoredAt_both :
   · exact ⟨2, by decide, 3, by decide, by decide, by decide⟩
   · exact ⟨0, by decide, 1, by decide, by decide, by decide⟩
 
-/-- For one binary gene tree `g`, the quartet trees of `g` associated with a partition `N` number
-`∑_{M ∈ Tri(g)} QI(N, M)`: each falls, by Lemma 1, at exactly one node of `g`, the one that splits
-its cherry across two parts of `N`. -/
+/-- For one binary gene tree `g`, the quartet trees of `g` associated with three pairwise disjoint
+sets `N` number `∑_{M ∈ Tri(g)} QI(N, M)`: each falls, by Lemma 1, at exactly one node of `g`, the
+one that splits its cherry across two parts of `N`. -/
 theorem per_tree {g : Finset (Finset X)} (hg : IsBinaryTree g) {A₁ A₂ A₃ : Finset X}
     (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃)
     :
@@ -733,12 +741,14 @@ theorem per_tree {g : Finset (Finset X)} (hg : IsBinaryTree g) {A₁ A₂ A₃ :
 
 /-- **The weight of a tripartition, from the gene trees** (`supp:W`, Mirarab et al. 2014, Supplement,
 Section 1; Section 2: "we just need to find the intersection of clusters of the tripartition and all
-the tripartitions from all gene trees"). For binary gene trees `𝒯` and a partition
-`N = (A₁|A₂|A₃)` of the species, the total weight `W(N)` of the quartet trees associated with `N`,
-each weighted by the number of gene trees that induce it, is `∑_{g ∈ G} ∑_{M ∈ Tri(g)} QI(N, M)`. -/
+the tripartitions from all gene trees"). For binary gene trees `𝒯` and three pairwise disjoint
+sets of species `N = (A₁|A₂|A₃)`, the total weight `W(N)` of the quartet trees associated with `N`,
+each weighted by the number of gene trees that induce it, is `∑_{g ∈ G} ∑_{M ∈ Tri(g)} QI(N, M)`. In
+the supplement `N` is a tripartition of the species; the formula does not need its parts to cover
+them. -/
 theorem supp_W {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, IsBinaryTree (𝒯 i))
     {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃)
-    (hA : A₁ ∪ A₂ ∪ A₃ = univ) :
+    :
     tripartitionWeight (geneWeight 𝒯) A₁ A₂ A₃ =
       ∑ i, ∑ P ∈ vertices (𝒯 i), (qiNode A₁ A₂ A₃ P : ℝ) := by
   have hswap : tripartitionWeight (geneWeight 𝒯) A₁ A₂ A₃ =

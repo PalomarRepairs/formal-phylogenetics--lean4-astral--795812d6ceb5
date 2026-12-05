@@ -443,7 +443,8 @@ theorem card_filter_isAnchoredAt {A B C : Finset X} (hAB : Disjoint A B) (hAC : 
 `F(a, b, c)`). The number of quartet trees induced by an unrooted binary tree `T` that are
 associated with a node of `T` with tripartition `(A|B|C)` is
 `C(a,2) b c + a C(b,2) c + a b C(c,2) = abc(a + b + c - 3)/2`, where `a`, `b`, `c` are the sizes of
-`A`, `B`, `C`. -/
+`A`, `B`, `C`. The count holds for every family of sides `T` of which `{A, B, C}` is a vertex
+partition, binary or not. -/
 theorem node_count {T : Finset (Finset X)} {A B C : Finset X}
     (hP : ({A, B, C} : Finset (Finset X)) ∈ vertices T) (hAB : A ≠ B) (hAC : A ≠ C)
     (hBC : B ≠ C) :
