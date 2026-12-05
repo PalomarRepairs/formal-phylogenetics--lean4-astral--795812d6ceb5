@@ -83,7 +83,7 @@ theorem mem_treeOfClusters_singleton (hX : 2 ≤ Fintype.card X) {B : Finset X}
 theorem treeOfClusters_compl (hX : 2 ≤ Fintype.card X) {B : Finset X} (hB : B.Nonempty)
     (hB' : B ≠ univ) : treeOfClusters {Bᶜ} = treeOfClusters {B} := by
   have hc : Bᶜ.Nonempty := by
-    rw [nonempty_iff_ne_empty, Ne, compl_eq_empty_iff]
+    rw [← ne_empty_iff_nonempty, Ne, compl_eq_empty_iff]
     exact hB'
   have hc' : Bᶜ ≠ univ := fun e => by
     rw [compl_eq_univ_iff] at e

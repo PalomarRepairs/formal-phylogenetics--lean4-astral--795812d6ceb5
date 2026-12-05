@@ -124,7 +124,7 @@ theorem tendsto_measure_of_ae_eventually {Ω : Type*} [MeasurableSpace Ω] {P : 
     have hnull : P (⋃ k, A k)ᶜ = 0 := by
       refine measure_mono_null (fun ω hω => ?_) (ae_iff.1 h)
       simp only [Set.mem_compl_iff, Set.mem_iUnion, not_exists] at hω
-      simp only [Set.mem_setOf_eq, eventually_atTop, not_exists]
+      simp only [Set.mem_ofPred_eq, eventually_atTop, not_exists]
       exact fun k hk => hω k hk
     calc (1 : ENNReal) = P Set.univ := measure_univ.symm
       _ ≤ P (⋃ k, A k) + P (⋃ k, A k)ᶜ := by
@@ -265,15 +265,15 @@ theorem ae_isBinaryHierarchy {σ : SpeciesTree X} {Ω : Type*} [MeasurableSpace 
       ⋃ g ∈ ((univ.filter fun g : Finset (Finset X) => ¬ IsBinaryHierarchy g : Finset _) :
         Set (Finset (Finset X))), G i ⁻¹' {g} := by
     intro ω hω
-    simp only [Set.mem_setOf_eq] at hω
+    simp only [Set.mem_ofPred_eq] at hω
     simp only [Set.mem_iUnion, Set.mem_preimage, Set.mem_singleton_iff, coe_filter, mem_univ,
-      true_and, Set.mem_setOf_eq]
+      true_and, Set.mem_ofPred_eq]
     exact ⟨G i ω, hω, rfl⟩
   refine measure_mono_null hsub ((measure_biUnion_null_iff (Set.toFinite _).countable).2 fun g hg => ?_)
   have h := hG.law i g
   have hz : σ.rootedDist id g = 0 := by
     by_contra hz
-    simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq] at hg
+    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hg
     exact hg (model_rootedDist_support σ id hz)
   rw [hz] at h
   exact (measureReal_eq_zero_iff (measure_ne_top _ _)).1 h

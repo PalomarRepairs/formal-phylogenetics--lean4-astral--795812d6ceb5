@@ -88,14 +88,17 @@ theorem geneTrees_eq {Ω : Type*} (G : ℕ → Ω → Finset (Finset X)) (k : �
 
 /-! ### Trees, quartet trees and MQSST -/
 
+omit [DecidableEq X] in
 theorem isHierarchy_iff (H : Finset (Finset X)) : IsHierarchy H ↔ Phylogenetics.IsHierarchy H :=
   Iff.rfl
 
 theorem isBinaryTree_iff (T : Finset (Finset X)) : IsBinaryTree T ↔ Phylogenetics.IsBinaryTree T :=
   Iff.rfl
 
+omit [Fintype X] in
 theorem quartetTree_eq : QuartetTree X = Phylogenetics.QuartetTree X := rfl
 
+omit [Fintype X] in
 theorem displays_iff (T : Finset (Finset X)) (s : QuartetTree X) :
     Displays T s ↔ Phylogenetics.Displays T s := Iff.rfl
 
@@ -104,6 +107,7 @@ theorem quartetSupport_eq (w : QuartetTree X → ℝ) (T : Finset (Finset X)) :
   unfold quartetSupport Phylogenetics.quartetSupport
   congr 1
 
+omit [Fintype X] in
 theorem geneWeight_eq {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) :
     geneWeight 𝒯 = Astral.geneWeight 𝒯 := rfl
 
@@ -113,6 +117,7 @@ theorem score_eq {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (T : Finset (Fin
 theorem isBipartition_iff (b : Finset (Finset X)) : IsBipartition b ↔ Astral.IsBipartition b :=
   Iff.rfl
 
+omit [Fintype X] in
 theorem sides_eq (𝒳 : Finset (Finset (Finset X))) : sides 𝒳 = Astral.sides 𝒳 := rfl
 
 theorem drawsFrom_iff (T : Finset (Finset X)) (𝒳 : Finset (Finset (Finset X))) :
@@ -139,6 +144,7 @@ theorem tripartitionWeight_eq (w : QuartetTree X → ℝ) (A B C : Finset X) :
   unfold tripartitionWeight Phylogenetics.tripartitionWeight
   congr 1
 
+omit [Fintype X] in
 theorem astralSplits_eq (𝒞 : Finset (Finset X)) (C : Finset X) :
     astralSplits 𝒞 C = Phylogenetics.astralSplits 𝒞 C := rfl
 
@@ -148,8 +154,8 @@ theorem astralValue_eq (w : QuartetTree X → ℝ) (𝒞 : Finset (Finset X)) (C
   induction h : #C using Nat.strong_induction_on generalizing C with
   | _ n ih =>
     by_cases h1 : C.card = 1
-    · rw [astralValue, if_pos h1, Phylogenetics.astralValue_of_card_eq_one w 𝒞 h1]
-    · rw [astralValue, if_neg h1, Phylogenetics.astralValue_of_card_ne_one w 𝒞 h1,
+    · rw [astralValue, ite_eq_left h1, Phylogenetics.astralValue_of_card_eq_one w 𝒞 h1]
+    · rw [astralValue, ite_eq_right h1, Phylogenetics.astralValue_of_card_ne_one w 𝒞 h1,
         ← Finset.sup_attach (Phylogenetics.astralSplits 𝒞 C) (fun A =>
           Phylogenetics.astralValue w 𝒞 A + Phylogenetics.astralValue w 𝒞 (C \ A) +
             ((Phylogenetics.tripartitionWeight w A (C \ A) Cᶜ : ℝ) : WithBot ℝ))]

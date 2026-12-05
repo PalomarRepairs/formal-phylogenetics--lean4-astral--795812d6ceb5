@@ -415,7 +415,7 @@ theorem card_filter_isAnchorOf_erase_eq {H : Finset (Finset X)} (hH : IsHierarch
     obtain ⟨u, v, huv, he, -, -⟩ := lemma1 hT hs (by rw [hsv]; simp) (by rw [hsv]; simp) hPQ
     rw [he, card_pair huv]
   · rw [card_eq_zero, filter_eq_empty_iff]
-    exact fun P hP => not_isAnchoredAtVertex_of_not_displays hT hs hP
+    exact fun P hP => not_isAnchoredAtVertex_of_not_displays hs hP
 
 /-- At most two nodes of a hierarchy, binary or not, are anchors of a quartet tree: one for each
 cherry. This argument stays on the rooted tree, as `Phylogenetics.IsHierarchy.card_filter_isAnchorOf`

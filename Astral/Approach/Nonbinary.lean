@@ -55,7 +55,7 @@ theorem isSplitBy_quartetTree_iff {X : Type*} [DecidableEq X] {A B C : Finset X}
   obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
   have hval : (quartetTree a b c d h).val = {{a, b}, {c, d}} := rfl
   have htaxa : (quartetTree a b c d h).taxa = {a, b} ∪ {c, d} := by
-    simp [QuartetTree.taxa, hval]
+    simp [QuartetTree.taxa]
   unfold IsSplitBy
   rw [hval, htaxa]
   constructor

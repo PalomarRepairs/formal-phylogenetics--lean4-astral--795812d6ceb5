@@ -60,7 +60,7 @@ statements about samples are not vacuous. -/
 theorem exists_isMSCSample {X : Type u} [Fintype X] [DecidableEq X] (σ : SpeciesTree X) :
     ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
       (G : ℕ → Ω → Finset (Finset X)), IsMSCSample σ P G := by
-  letI mS : MeasurableSpace (Finset (Finset X)) := ⊤
+  let mS : MeasurableSpace (Finset (Finset X)) := ⊤
   have hsum : ∑ g, ENNReal.ofReal (σ.rootedDist id g) = 1 := by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun g _ => Allman2011.rootedDist_nonneg σ id g),
       Allman2011.rootedDist_sum, ENNReal.ofReal_one]
@@ -112,7 +112,7 @@ theorem displayCF_eq_sum (σ : SpeciesTree X) (x : QuartetTree X) :
   rw [Finset.sum_eq_single (unroot G)]
   · simp
   · intro T _ hT
-    rw [if_neg]
+    rw [ite_eq_right]
     exact fun h => hT h.1.symm
   · simp
 
@@ -169,7 +169,7 @@ theorem displays_restrictSplits_iff {S : Finset X} (hS : #S = 4) (T : Finset (Fi
         rcases mem_insert.1 h with h | h
         · rw [h]
           simp
-        · rw [mem_singleton.1 h, sdiff_sdiff_right_self, inf_eq_inter, inter_eq_right.2 hPS]
+        · rw [mem_singleton.1 h, sdiff_sdiff_right_self, inter_eq_right.2 hPS]
           simp
       obtain ⟨y, hy⟩ := hne this
       exact ⟨y, mem_inter.2 ⟨mem_compl.2 fun h' => (mem_sdiff.1 hy).2 (mem_inter.2 ⟨h', (mem_sdiff.1 hy).1⟩),
@@ -207,7 +207,7 @@ theorem sum_displays_eq_restrict (σ : SpeciesTree X) {S : Finset X} (hS : #S = 
   · simp only [true_and]
     exact if_congr (displays_restrictSplits_iff hS T hx hP).symm rfl rfl
   · intro T' _ hT'
-    rw [if_neg]
+    rw [ite_eq_right]
     exact fun h => hT' h.1.symm
   · simp
 

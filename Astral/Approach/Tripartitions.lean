@@ -83,6 +83,7 @@ theorem card_eq_three_of_mem_vertices {T : Finset (Finset X)} (hT : IsBinaryTree
   obtain ⟨s, hs, hd⟩ := hT.exists_displays hq
   exact not_displays_of_inDistinctBlocks hV (by rwa [mem_treesOn.1 hs]) hd
 
+omit [Fintype X] [DecidableEq X] in
 /-- `Separates` is symmetric in the two separated species. -/
 theorem Separates.symm {P : Finset (Finset X)} {a b : X} {C : Finset X} (h : Separates P a b C) :
     Separates P b a C := by
@@ -107,6 +108,7 @@ theorem Separates.joinsAt {T P : Finset (Finset X)} (hV : IsVertexPartition T P)
   · rw [hbc]
     exact fun hbD => hBD (eq_of_mem_block hV hB hD hb hbD)
 
+omit [Fintype X] in
 /-- A node that separates the two species of a cherry from the other cherry is a node where the
 quartet tree maps. -/
 theorem Separates.isAnchoredAtVertex {P : Finset (Finset X)} {s : QuartetTree X} {a b : X}
@@ -115,6 +117,7 @@ theorem Separates.isAnchoredAtVertex {P : Finset (Finset X)} {s : QuartetTree X}
   obtain ⟨A, hA, B, hB, D, hD, hAB, hAD, hBD, ha, hb, hC⟩ := h
   exact ⟨A, hA, B, hB, D, hD, hAB, hAD, hBD, Or.inl ⟨a, ha, b, hb, hab, hC⟩⟩
 
+omit [Fintype X] in
 /-- A node where a quartet tree maps separates the two species of one of its cherries from the
 other cherry. -/
 theorem IsAnchoredAtVertex.exists_separates {P : Finset (Finset X)} {s : QuartetTree X}
@@ -285,7 +288,7 @@ theorem lemma1 {T : Finset (Finset X)} (hT : IsBinaryTree T) {s : QuartetTree X}
       · exact ⟨hVv, Separates.isAnchoredAtVertex (by rwa [hxy']) hy⟩
 
 /-- A quartet tree that a tree does not induce is associated with none of its nodes. -/
-theorem not_isAnchoredAtVertex_of_not_displays {T : Finset (Finset X)} (hT : IsBinaryTree T)
+theorem not_isAnchoredAtVertex_of_not_displays {T : Finset (Finset X)}
     {s : QuartetTree X} (hs : ¬ Displays T s) {P : Finset (Finset X)} (hP : P ∈ vertices T) :
     ¬ IsAnchoredAtVertex P s := fun h =>
   hs (h.displays (mem_filter.1 hP).2)
@@ -321,6 +324,7 @@ theorem two_mul_F (a b c : ℕ) : 2 * F a b c = a * b * c * (a + b + c - 3) := b
         (0 + a + 1) * (0 + b + 1) * (2 * (0 + c + 1).choose 2) := by ring
     _ = _ := by rw [hA, hB, hC]; ring
 
+omit [Fintype X] in
 /-- A pair `{a, b}` and a two-element set avoiding it form a quartet tree. -/
 theorem isQuartetTree_pair {a b : X} {D : Finset X} (hab : a ≠ b) (hD : #D = 2) (haD : a ∉ D)
     (hbD : b ∉ D) : IsQuartetTree ({{a, b}, D} : Finset (Finset X)) := by
@@ -395,6 +399,7 @@ theorem card_filter_isSplitBy {A B C : Finset X} (hAB : Disjoint A B) (hAC : Dis
     simp only [mem_product, mem_powersetCard]
     exact ⟨⟨ha, hb⟩, hsub, s.card_of_mem (s.sdiff_mem hab)⟩
 
+omit [Fintype X] in
 /-- A quartet tree has its cherry inside only one part of a partition into three. -/
 theorem not_isSplitBy_rotate {A B C : Finset X} (hAC : Disjoint A C) (hBC : Disjoint B C)
     {s : QuartetTree X} (h : IsSplitBy A B C s) : ¬ IsSplitBy B C A s := by
@@ -439,7 +444,7 @@ theorem card_filter_isAnchoredAt {A B C : Finset X} (hAB : Disjoint A B) (hAC : 
 associated with a node of `T` with tripartition `(A|B|C)` is
 `C(a,2) b c + a C(b,2) c + a b C(c,2) = abc(a + b + c - 3)/2`, where `a`, `b`, `c` are the sizes of
 `A`, `B`, `C`. -/
-theorem node_count {T : Finset (Finset X)} (hT : IsBinaryTree T) {A B C : Finset X}
+theorem node_count {T : Finset (Finset X)} {A B C : Finset X}
     (hP : ({A, B, C} : Finset (Finset X)) ∈ vertices T) (hAB : A ≠ B) (hAC : A ≠ C)
     (hBC : B ≠ C) :
     #(univ.filter fun s : QuartetTree X => Displays T s ∧ IsAnchoredAt A B C s) = F #A #B #C ∧
@@ -483,7 +488,7 @@ theorem isMappedByLeafSet_iff_nonempty {A B C : Finset X} (hAB : Disjoint A B)
 them, and the two other parts `B`, `C` of a partition with `A` in one each, then the quartet tree
 has the cherry `A ∩ q` and its other cherry split between `B` and `C`. -/
 theorem isSplitBy_of_card {T : Finset (Finset X)} (hU : IsUnrootedTree T) {A B C : Finset X}
-    (hA : A ∈ T) (hAB : Disjoint A B) (hAC : Disjoint A C) (hBC : Disjoint B C)
+    (hA : A ∈ T) (hAB : Disjoint A B) (hAC : Disjoint A C)
     (hcov : A ∪ B ∪ C = univ) {s : QuartetTree X} (hs : Displays T s) (h2 : #(s.taxa ∩ A) = 2)
     (hB1 : #(s.taxa ∩ B) = 1) (hC1 : #(s.taxa ∩ C) = 1) : IsSplitBy B C A s := by
   have h2' : #(A ∩ s.taxa) = 2 := by rwa [inter_comm]
@@ -542,12 +547,12 @@ theorem isMappedByLeafSet_iff {T : Finset (Finset X)} (hT : IsBinaryTree T) {A B
     simpa [sup_insert, sup_singleton, union_assoc] using this
   constructor
   · rintro (⟨h2, h1, h1'⟩ | ⟨h1, h2, h1'⟩ | ⟨h1, h1', h2⟩)
-    · exact Or.inr (Or.inl (isSplitBy_of_card hU (hV.mem A (by simp)) hdAB hdAC hdBC hcov hs h2 h1 h1'))
+    · exact Or.inr (Or.inl (isSplitBy_of_card hU (hV.mem A (by simp)) hdAB hdAC hcov hs h2 h1 h1'))
     · refine Or.inr (Or.inr ?_)
-      exact isSplitBy_of_card hU (hV.mem B (by simp)) hdBC hdAB.symm hdAC.symm
+      exact isSplitBy_of_card hU (hV.mem B (by simp)) hdBC hdAB.symm
         (by rw [← hcov]; ext; simp; tauto) hs h2 h1' h1
     · refine Or.inl ?_
-      exact isSplitBy_of_card hU (hV.mem C (by simp)) hdAC.symm hdBC.symm hdAB
+      exact isSplitBy_of_card hU (hV.mem C (by simp)) hdAC.symm hdBC.symm
         (by rw [← hcov]; ext; simp; tauto) hs h2 h1 h1'
   · intro h
     rw [isMappedByLeafSet_iff_nonempty hdAB hdAC hdBC hcov]

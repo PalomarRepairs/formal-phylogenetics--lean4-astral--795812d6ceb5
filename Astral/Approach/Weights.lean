@@ -74,6 +74,7 @@ theorem orderings_three {B₁ B₂ B₃ : Finset X} (h₁₂ : B₁ ≠ B₂) (h
   · rintro (⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
       ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩) <;> simp_all
 
+omit [Fintype X] in
 /-- At a node with three distinct sides `B₁`, `B₂`, `B₃`, `qiNode` is the supplement's `QI`, for any
 numbering of the sides. -/
 theorem qiNode_eq_QI (A₁ A₂ A₃ : Finset X) {B₁ B₂ B₃ : Finset X} (h₁₂ : B₁ ≠ B₂) (h₁₃ : B₁ ≠ B₃)
@@ -91,6 +92,7 @@ inside one of the parts. -/
 def IsAnchoredWith (A₁ A₂ A₃ : Finset X) (Q : Finset X) (s : QuartetTree X) : Prop :=
   Q ∈ s.val ∧ IsAnchoredAt A₁ A₂ A₃ s ∧ (Q ⊆ A₁ ∨ Q ⊆ A₂ ∨ Q ⊆ A₃)
 
+omit [Fintype X] in
 /-- A cherry inside the third part and the two other parts meeting the quartet tree: the other
 cherry is split between them. -/
 theorem isSplitBy_of_subset {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjoint D₁ D₂) (h₁₃ : Disjoint D₁ D₃)
@@ -112,9 +114,10 @@ theorem isSplitBy_of_subset {D₁ D₂ D₃ : Finset X} (h₁₂ : Disjoint D₁
       · rw [mem_singleton.1 hx]
         exact hwR) (by rw [s.card_of_mem hR, card_pair hzw])).symm
   refine ⟨z, (mem_inter.1 hz).2, w, (mem_inter.1 hw).2, hReq ▸ hR, ?_⟩
-  rw [← hReq, sdiff_sdiff_right_self, inf_eq_inter, inter_eq_right.2 (s.subset_taxa hQ)]
+  rw [← hReq, sdiff_sdiff_right_self, inter_eq_right.2 (s.subset_taxa hQ)]
   exact hQ₃
 
+omit [Fintype X] in
 /-- A quartet tree with a cherry split between `E₁` and `E₂` and the other inside `E₃`: its species
 lie in the three parts, each part meets them, and a cherry lies inside `E₃`. -/
 theorem IsSplitBy.cover {E₁ E₂ E₃ : Finset X} {s : QuartetTree X} (h : IsSplitBy E₁ E₂ E₃ s) :
@@ -407,9 +410,9 @@ theorem exists_cellAnchored {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁
     split_ifs <;> assumption
   have hfspec : ∀ u, (u ∈ B₁ → f u = B₁) ∧ (u ∈ B₂ → f u = B₂) ∧ (u ∈ B₃ → f u = B₃) := by
     intro u
-    refine ⟨fun h => if_pos h, fun h => ?_, fun h => ?_⟩
-    · simp only [f, if_neg (disjoint_right.1 d₁₂ h), if_pos h]
-    · simp only [f, if_neg (disjoint_right.1 d₁₃ h), if_neg (disjoint_right.1 d₂₃ h)]
+    refine ⟨fun h => ite_eq_left h, fun h => ?_, fun h => ?_⟩
+    · simp only [f, ite_eq_right (disjoint_right.1 d₁₂ h), ite_eq_left h]
+    · simp only [f, ite_eq_right (disjoint_right.1 d₁₃ h), ite_eq_right (disjoint_right.1 d₂₃ h)]
   -- two species of the quartet tree have the same image exactly when they lie in the same block
   have hfeq : ∀ u ∈ s.taxa, ∀ v ∈ s.taxa, f u = f v ↔ SamePart B₁ B₂ B₃ u v := by
     intro u hu v hv
@@ -510,6 +513,7 @@ theorem exists_cellAnchored {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁
         rw [← (same u (hQt hu) z₃ hz₃t).1 (Or.inr (Or.inr ⟨hQ₃ hu, (mem_inter.1 hz₃).2⟩))]
         exact hfmem u (hQt hu)
 
+omit [Fintype X] in
 /-- The parts of a numbering of the blocks of a node are pairwise disjoint. -/
 theorem disjoint_of_mem_orderings {P : Finset (Finset X)}
     (hP : ∀ B ∈ P, ∀ C ∈ P, B ≠ C → Disjoint B C) {t : Finset X × Finset X × Finset X}
@@ -586,7 +590,7 @@ theorem IsAnchoredWith.separates {P : Finset (Finset X)} {D₁ D₂ D₃ : Finse
 with nonempty parts, `QI(M, M')` is the number of quartet trees associated with both `M` and `M'`
 with the same cherry inside a part of each. -/
 theorem qi_eq_card {A₁ A₂ A₃ B₁ B₂ B₃ : Finset X} (hA₁₂ : Disjoint A₁ A₂) (hA₁₃ : Disjoint A₁ A₃)
-    (hA₂₃ : Disjoint A₂ A₃) (hA : A₁ ∪ A₂ ∪ A₃ = univ) (hB₁₂ : Disjoint B₁ B₂)
+    (hA₂₃ : Disjoint A₂ A₃) (hB₁₂ : Disjoint B₁ B₂)
     (hB₁₃ : Disjoint B₁ B₃) (hB₂₃ : Disjoint B₂ B₃) (hB : B₁ ∪ B₂ ∪ B₃ = univ)
     (hB₁ : B₁.Nonempty) (hB₂ : B₂.Nonempty) (hB₃ : B₃.Nonempty) :
     QI A₁ A₂ A₃ B₁ B₂ B₃ =
@@ -635,7 +639,7 @@ theorem qi_ne_card_anchoredAt_both :
 its cherry across two parts of `N`. -/
 theorem per_tree {g : Finset (Finset X)} (hg : IsBinaryTree g) {A₁ A₂ A₃ : Finset X}
     (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃)
-    (hA : A₁ ∪ A₂ ∪ A₃ = univ) :
+    :
     #(univ.filter fun s => IsAnchoredAt A₁ A₂ A₃ s ∧ Displays g s) =
       ∑ P ∈ vertices g, qiNode A₁ A₂ A₃ P := by
   have hU := hg.isUnrootedTree
@@ -690,7 +694,7 @@ theorem per_tree {g : Finset (Finset X)} (hg : IsBinaryTree g) {A₁ A₂ A₃ :
       have hsplit : IsSplitBy Ba Bb BQ s := by
         refine ⟨a, haB, b, hbB, hab, ?_⟩
         have : s.taxa \ {a, b} = Q := by
-          rw [← hReq, sdiff_sdiff_right_self, inf_eq_inter, inter_eq_right.2 (s.subset_taxa hQ)]
+          rw [← hReq, sdiff_sdiff_right_self, inter_eq_right.2 (s.subset_taxa hQ)]
         rw [this]
         exact hQB
       obtain ⟨t, ht, hc⟩ := exists_cellAnchored h₁₂ h₁₃ h₂₃ hBa hBb hBQ dab daQ dbQ hQA
@@ -753,6 +757,6 @@ theorem supp_W {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, Is
     exact sum_congr rfl fun i _ => sum_boole _ _
   rw [hswap]
   refine sum_congr rfl fun i _ => ?_
-  rw [← Nat.cast_sum, per_tree (h𝒯 i) h₁₂ h₁₃ h₂₃ hA]
+  rw [← Nat.cast_sum, per_tree (h𝒯 i) h₁₂ h₁₃ h₂₃]
 
 end Astral
