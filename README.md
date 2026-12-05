@@ -1,6 +1,8 @@
 # ASTRAL (Mirarab et al. 2014), in Lean
 
-This repository is a Lean 4 formalization of Siavash Mirarab, Rezwana Reaz, Md. Shamsuzzoha
+[![Lean Action CI](https://github.com/formal-phylogenetics/lean4-astral/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-astral/actions/workflows/lean_action_ci.yml)
+
+This repository is a Lean 4 formalization, in progress, of Siavash Mirarab, Rezwana Reaz, Md. Shamsuzzoha
 Bayzid, Théo Zimmermann, M. Shel Swenson and Tandy Warnow (2014), "ASTRAL: genome-scale
 coalescent-based species tree estimation", Bioinformatics 30(17), i541-i548,
 [doi:10.1093/bioinformatics/btu462](https://doi.org/10.1093/bioinformatics/btu462), with its
