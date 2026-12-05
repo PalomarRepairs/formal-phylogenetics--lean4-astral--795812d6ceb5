@@ -293,28 +293,35 @@ theorem ae_eventually_gene_tree {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : T
 
 /-- **The unique maximum** (`thm2:unique`, Mirarab et al. 2014, proof of Theorem 2). With high
 probability, the score `C_𝒯(T)` of the unrooted species tree is larger than that of every other
-binary tree. -/
+binary tree: almost surely this holds for all large `k`, so its probability tends to one. -/
 theorem unique_max {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) :
+    (∀ᵐ ω ∂P, ∀ᶠ k in atTop, ∀ T, IsBinaryTree T → T ≠ unroot σ.clusters →
+      score (geneTrees G k ω) T < score (geneTrees G k ω) (unroot σ.clusters)) ∧
     Tendsto (fun k => P {ω | ∀ T, IsBinaryTree T → T ≠ unroot σ.clusters →
       score (geneTrees G k ω) T < score (geneTrees G k ω) (unroot σ.clusters)}) atTop (𝓝 1) := by
-  refine tendsto_measure_of_ae_eventually ?_
-  filter_upwards [ae_eventually_margin hσ hG] with ω hω
-  filter_upwards [hω] with k hk
-  exact fun T hT hne => score_lt_of_margin (isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩)
-    hk hT hne
+  have h : ∀ᵐ ω ∂P, ∀ᶠ k in atTop, ∀ T, IsBinaryTree T → T ≠ unroot σ.clusters →
+      score (geneTrees G k ω) T < score (geneTrees G k ω) (unroot σ.clusters) := by
+    filter_upwards [ae_eventually_margin hσ hG] with ω hω
+    filter_upwards [hω] with k hk
+    exact fun T hT hne => score_lt_of_margin
+      (isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩) hk hT hne
+  exact ⟨h, tendsto_measure_of_ae_eventually h⟩
 
 /-- **A gene tree with the topology of the species tree** (`thm2:gene-tree`, Mirarab et al. 2014,
 proof of Theorem 2). With high probability, one of the gene trees is topologically identical to the
-species tree, so that the bipartitions of the default mode hold all its bipartitions. -/
+species tree (almost surely, for all large `k`), so that the bipartitions of the default mode hold
+all its bipartitions. -/
 theorem gene_tree_eq {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) :
+    (∀ᵐ ω ∂P, ∀ᶠ k in atTop, ∃ i < k, unroot (G i ω) = unroot σ.clusters) ∧
     Tendsto (fun k => P {ω | ∃ i < k, unroot (G i ω) = unroot σ.clusters}) atTop (𝓝 1) ∧
       ∀ k ω, (∃ i < k, unroot (G i ω) = unroot σ.clusters) →
         DrawsFrom (unroot σ.clusters) (defaultBipartitions (geneTrees G k ω)) := by
-  refine ⟨tendsto_measure_of_ae_eventually (ae_eventually_gene_tree hσ hG), ?_⟩
+  refine ⟨ae_eventually_gene_tree hσ hG,
+    tendsto_measure_of_ae_eventually (ae_eventually_gene_tree hσ hG), ?_⟩
   rintro k ω ⟨i, hi, he⟩ A hA
   exact mem_image.2 ⟨A, mem_biUnion.2 ⟨⟨i, hi⟩, mem_univ _, by simp only [geneTrees]; rw [he]; exact hA⟩,
     rfl⟩
@@ -333,12 +340,12 @@ theorem theorem2_exact {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*}
   have hTs : IsBinaryTree (unroot σ.clusters) :=
     isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
   refine tendsto_measure_of_ae_eventually ?_
-  filter_upwards [ae_eventually_margin hσ hG] with ω hω
+  filter_upwards [(unique_max hσ hG).1] with ω hω
   filter_upwards [hω] with k hk
   obtain ⟨hex, hopt⟩ := exact_version (geneTrees G k ω)
   refine ⟨hex, fun T hT => ?_⟩
   by_contra hne'
-  have hlt := score_lt_of_margin hTs hk (hopt T hT).1 hne'
+  have hlt := hk T (hopt T hT).1 hne'
   have hle := (hopt T hT).2 _ hTs
   unfold score at hlt
   linarith
@@ -354,17 +361,17 @@ theorem theorem2_default {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*}
   have hTs : IsBinaryTree (unroot σ.clusters) :=
     isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
   refine tendsto_measure_of_ae_eventually ?_
-  filter_upwards [ae_eventually_margin hσ hG, ae_eventually_gene_tree hσ hG,
+  filter_upwards [(unique_max hσ hG).1, (gene_tree_eq hσ hG).1,
     ae_isBinaryHierarchy hG] with ω hω hω' hH
   filter_upwards [hω, hω'] with k hk hk'
   have hU : ∀ i : Fin k, IsUnrootedTree (geneTrees G k ω i) := fun i => ⟨G i ω, (hH i).1, rfl⟩
-  have hdraw := (gene_tree_eq hσ hG).2 k ω hk'
+  have hdraw := (gene_tree_eq hσ hG).2.2 k ω hk'
   obtain ⟨hex, hopt⟩ := theorem1 (geneTrees G k ω)
     (isBipartition_of_mem_defaultBipartitions hU) ⟨_, hTs, hdraw⟩
   refine ⟨hex, fun T hT => ?_⟩
   by_contra hne'
   have hO := hopt T hT
-  have hlt := score_lt_of_margin hTs hk hO.isBinaryTree hne'
+  have hlt := hk T hO.isBinaryTree hne'
   have hle := hO.le _ hTs hdraw
   linarith
 

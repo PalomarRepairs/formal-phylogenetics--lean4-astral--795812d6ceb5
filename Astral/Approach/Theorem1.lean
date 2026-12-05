@@ -52,12 +52,84 @@ theorem theorem1 {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) {𝒳 : Finset (
     -- a rooting of `T'` with clusters in `X*` has total support `2 · score T'`, at most `C(S)`,
     -- which is `2 · score T` for the tree that backtracking produces
     obtain ⟨H, hH, rfl⟩ := hT'.exists_isBinaryClusterTree ((drawsFrom_iff_subset_sides h𝒳).1 hd')
-    have h1 := hH.two_mul_quartetSupport (geneWeight 𝒯)
-    rw [treeWeight_eq_sum_nodeCount] at h1
+    have hfs := final_score (geneWeight 𝒯) (sides 𝒳)
     have h2 := (astralValue_eq_sup_nodeCount (geneWeight 𝒯) (sides 𝒳) ⟨H, hH⟩).2 H hH
-    rw [final_score hR, ← h1] at h2
+    rw [hfs.1 H hH, hfs.2 R hR] at h2
     have h3 : 2 * score 𝒯 (unroot H) ≤ 2 * score 𝒯 (unroot R) := by exact_mod_cast h2
     linarith
+
+/-- A binary rooted tree on `C` with clusters in `𝒞` whose total weight is the value of `C` is a
+result of backtracking, under the rule for breaking ties that picks its splits: each of its splits is
+optimal. -/
+theorem isTraceback_of_eq {w : QuartetTree X → ℝ} {𝒞 : Finset (Finset X)} {C : Finset X}
+    {R : Finset (Finset X)} (hR : IsBinaryClusterTree 𝒞 C R)
+    (h : astralValue w 𝒞 C = ((treeWeight w R : ℝ) : WithBot ℝ)) : IsTraceback w 𝒞 C R := by
+  revert h
+  induction hR with
+  | leaf x => exact fun _ => .leaf x
+  | @node A B RA RB hA hB hAB hRA hRB ihA ihB =>
+    intro h
+    have hAne := hRA.nonempty A hRA.self_mem
+    have hBne := hRB.nonempty B hRB.self_mem
+    have hcard : #(A ∪ B) ≠ 1 := by
+      rw [card_union_of_disjoint hAB]
+      have h1 := card_pos.2 hAne
+      have h2 := card_pos.2 hBne
+      omega
+    have hAT : A ⊂ A ∪ B := by
+      obtain ⟨x, hx⟩ := hBne
+      exact (ssubset_iff_of_subset subset_union_left).2
+        ⟨x, mem_union_right _ hx, fun hxA => disjoint_left.1 hAB hxA hx⟩
+    have hsd : (A ∪ B) \ A = B := union_sdiff_cancel_left hAB
+    have hmem : A ∈ astralSplits 𝒞 (A ∪ B) := mem_filter.2 ⟨hA, hAne, hAT, by rwa [hsd]⟩
+    have hw := IsBinaryClusterTree.treeWeight_node w hRA hRB hAB
+    -- `C(A) + C(B) + W ≤ C(A ∪ B)`, the weight of the tree, with `weight(R_A) ≤ C(A)` and
+    -- `weight(R_B) ≤ C(B)`: all are equalities
+    have hle : astralValue w 𝒞 A + astralValue w 𝒞 B +
+        ((tripartitionWeight w A B (A ∪ B)ᶜ : ℝ) : WithBot ℝ) ≤ astralValue w 𝒞 (A ∪ B) := by
+      rw [astralValue_of_card_ne_one w 𝒞 hcard]
+      have := le_sup (f := fun A' => astralValue w 𝒞 A' + astralValue w 𝒞 ((A ∪ B) \ A') +
+        ((tripartitionWeight w A' ((A ∪ B) \ A') (A ∪ B)ᶜ : ℝ) : WithBot ℝ)) hmem
+      simpa only [hsd] using this
+    obtain ⟨a, ha, hRAa⟩ := WithBot.coe_le_iff.1 (hRA.coe_treeWeight_le (w := w))
+    obtain ⟨b, hb, hRBb⟩ := WithBot.coe_le_iff.1 (hRB.coe_treeWeight_le (w := w))
+    rw [h, hw, ha, hb] at hle
+    have hle' : a + b + tripartitionWeight w A B (A ∪ B)ᶜ ≤
+        treeWeight w RA + treeWeight w RB + tripartitionWeight w A B (A ∪ B)ᶜ := by
+      exact_mod_cast hle
+    have haeq : astralValue w 𝒞 A = ((treeWeight w RA : ℝ) : WithBot ℝ) := by
+      rw [ha]
+      congr 1
+      linarith
+    have hbeq : astralValue w 𝒞 B = ((treeWeight w RB : ℝ) : WithBot ℝ) := by
+      rw [hb]
+      congr 1
+      linarith
+    have hopt : A ∈ optimalSplits w 𝒞 (A ∪ B) := mem_filter.2 ⟨hmem, by
+      rw [hsd, h, hw, haeq, hbeq, WithBot.coe_add, WithBot.coe_add]⟩
+    exact .node hopt (ihA haeq) (by rw [hsd]; exact ihB hbeq)
+
+/-- Every optimal solution of MQSST is a tree that ASTRAL can return, under some rule for breaking
+ties: a rooting of it has total support `C(S)`. -/
+theorem isAstralOutput_of_isMQSSTOptimal {k : ℕ} (𝒯 : Fin k → Finset (Finset X))
+    {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, IsBipartition b) {T : Finset (Finset X)}
+    (hT : IsMQSSTOptimal 𝒯 𝒳 T) : IsAstralOutput 𝒯 𝒳 T := by
+  have hsub : T ⊆ sides 𝒳 := (drawsFrom_iff_subset_sides h𝒳).1 hT.drawsFrom
+  obtain ⟨H, hH, rfl⟩ := hT.isBinaryTree.exists_isBinaryClusterTree hsub
+  have htot := (final_score (geneWeight 𝒯) (sides 𝒳)).1
+  obtain ⟨⟨R, hR, hval⟩, hmax⟩ := astralValue_eq_sup_nodeCount (geneWeight 𝒯) (sides 𝒳) ⟨H, hH⟩
+  rw [htot R hR] at hval
+  have h1 := hmax H hH
+  rw [htot H hH, hval] at h1
+  have h1' : 2 * quartetSupport (geneWeight 𝒯) (unroot H) ≤
+      2 * quartetSupport (geneWeight 𝒯) (unroot R) := by exact_mod_cast h1
+  have h2 := hT.le _ hR.isBinaryTree_unroot
+    ((drawsFrom_iff_subset_sides h𝒳).2 (hR.unroot_subset fun A hA => compl_mem_sides h𝒳 hA))
+  unfold score at h2
+  refine ⟨H, isTraceback_of_eq hH ?_, rfl⟩
+  rw [hval, treeWeight_eq_sum_nodeCount, htot H hH]
+  congr 1
+  linarith
 
 /-- **The exact version** (`exact-version`, Mirarab et al. 2014, Section 2: "an exact version that
 is guaranteed to return the globally optimal tree"). With all bipartitions, ASTRAL returns a tree,
@@ -66,32 +138,11 @@ theorem exact_version [Nonempty X] {k : ℕ} (𝒯 : Fin k → Finset (Finset X)
     (∃ T, IsAstralOutput 𝒯 allBipartitions T) ∧
       ∀ T, IsAstralOutput 𝒯 allBipartitions T → IsWQCOptimal (geneWeight 𝒯) T := by
   -- a binary tree exists: a caterpillar, splitting off one species at a time
-  have hex : ∀ n, ∀ C : Finset X, #C = n → C.Nonempty →
-      ∃ R, IsBinaryClusterTree (sides allBipartitions) C R := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | _ n ih =>
-      intro C hC hne
-      obtain ⟨x, hx⟩ := hne
-      by_cases h1 : #C = 1
-      · obtain ⟨y, rfl⟩ := card_eq_one.1 h1
-        exact ⟨_, .leaf y⟩
-      · have h2 : 2 ≤ #C := by have := card_pos.2 ⟨x, hx⟩; omega
-        have hB : (C.erase x).Nonempty := by
-          rw [← card_pos, card_erase_of_mem hx]
-          omega
-        obtain ⟨RB, hRB⟩ := ih _ (by rw [← hC, card_erase_of_mem hx]; omega) (C.erase x) rfl hB
-        have mem : ∀ {D : Finset X}, D.Nonempty → Dᶜ.Nonempty → D ∈ sides allBipartitions :=
-          fun {D} h h' => mem_biUnion.2 ⟨bipartition D, mem_image.2 ⟨D, mem_filter.2
-            ⟨mem_univ D, h, h'⟩, rfl⟩, by simp [bipartition]⟩
-        have hxc : ({x} : Finset X)ᶜ.Nonempty := by
-          obtain ⟨y, hy, hyx⟩ := exists_mem_ne (by omega : 1 < #C) x
-          exact ⟨y, by simpa using hyx⟩
-        have hnode := IsBinaryClusterTree.node (mem (singleton_nonempty x) hxc)
-          (mem hB ⟨x, by simp⟩) (disjoint_singleton_left.2 (notMem_erase x C)) (.leaf x) hRB
-        rw [show ({x} : Finset X) ∪ C.erase x = C from insert_erase hx] at hnode
-        exact ⟨_, hnode⟩
-  obtain ⟨R, hR⟩ := hex _ (univ : Finset X) rfl univ_nonempty
+  obtain ⟨R, hR⟩ := exists_isBinaryClusterTree (𝒞 := sides (allBipartitions (X := X)))
+    (univ_nonempty (α := X)) fun D hD hDu => by
+      obtain ⟨y, -, hy⟩ := exists_of_ssubset hDu
+      exact mem_biUnion.2 ⟨bipartition D, mem_image.2 ⟨D, mem_filter.2
+        ⟨mem_univ D, hD, ⟨y, mem_compl.2 hy⟩⟩, rfl⟩, by simp [bipartition]⟩
   have hfeas : ∃ T, IsBinaryTree T ∧ DrawsFrom T allBipartitions :=
     ⟨_, hR.isBinaryTree_unroot, drawsFrom_allBipartitions hR.isBinaryTree_unroot.isUnrootedTree⟩
   obtain ⟨hex', hopt⟩ := theorem1 𝒯 isBipartition_of_mem_allBipartitions hfeas

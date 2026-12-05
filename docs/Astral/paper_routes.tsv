@@ -16,10 +16,10 @@ supp:mapped	claim	0
 supp:mapped:nodes	claim	0	supp:lemma1
 supp:mapped:counterexample	claim	0
 supp:C-def	definition	0
-C-meaning	claim	1	supp:lemma1
+C-meaning	claim	1	supp:lemma1,supp:total-support
 supp:total-support	claim	1
 supp:root	claim	1
-final-score	claim	1	supp:lemma1
+final-score	claim	1	supp:lemma1,supp:root
 supp:half	claim	1	final-score
 supp:QI	claim	0	node-count
 supp:QI:counterexample	claim	0
@@ -37,4 +37,4 @@ thm2:gene-tree	claim	1
 thm2	theorem	1	thm2:unique,thm2:gene-tree,thm1,exact-version
 thm2-note	claim	0
 median	claim	0
-median:consistent	claim	1	thm2
+median:consistent	claim	1	thm2,median

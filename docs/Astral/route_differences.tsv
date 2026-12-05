@@ -1,3 +1,4 @@
 # Differences between the routes of the formal proofs and the paper's proofs, each with its reason.
 # Format: label<TAB>±other<TAB>reason. See the report, docs/Astral/REPORT.md. The routes of the paper are in
 # docs/Astral/paper_routes.tsv. A row with the label `*` records a result used without citation throughout.
+supp:half	+C-meaning	The supplement defines C(S) as the largest total support of a rooted binary tree on S (supp:C-def), so that half of C(S) is the best score; the formalization defines C by the recursion, and C-meaning proves that it is this largest total support.

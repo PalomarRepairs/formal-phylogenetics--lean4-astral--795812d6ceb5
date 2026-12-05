@@ -95,24 +95,22 @@ theorem median_iff {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) {T T' : Finset
   rw [key hT, key hT']
   constructor <;> intro h <;> linarith
 
-/-- **The median tree is consistent** (`median:consistent`, Mirarab et al. 2014, Section 2). With
-high probability, the unrooted species tree is the only binary tree of minimum total distance to
-the gene trees. -/
+/-- **The median tree is consistent** (`median:consistent`, Mirarab et al. 2014, Section 2: "Theorem 2
+asserts that the median tree (under this definition) is a statistically consistent estimator"). With
+high probability, the unrooted species tree is the only binary tree of minimum total distance to the
+gene trees: a median tree maximizes the score (`median_iff`), so ASTRAL run exactly can return it,
+and by Theorem 2 ASTRAL returns only the species tree. -/
 theorem median_consistent {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {G : ℕ → Ω → Finset (Finset X)}
     (hG : IsMSCSample σ P G) :
     Tendsto (fun k => P {ω | ∀ T, IsBinaryTree T →
       (∀ T', IsBinaryTree T' → medianDistance (geneTrees G k ω) T ≤ medianDistance (geneTrees G k ω) T') →
         T = unroot σ.clusters}) atTop (𝓝 1) := by
-  have hTs : IsBinaryTree (unroot σ.clusters) :=
-    isBinaryTree_iff.2 ⟨σ.clusters, ⟨σ.isHierarchy, hσ⟩, rfl⟩
-  refine tendsto_measure_of_ae_eventually ?_
-  filter_upwards [ae_eventually_margin hσ hG] with ω hω
-  filter_upwards [hω] with k hk
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (theorem2_exact hσ hG) tendsto_const_nhds
+    (fun k => measure_mono fun ω hω => ?_) fun k => prob_le_one
   intro T hT hmin
-  by_contra hne
-  have hlt := score_lt_of_margin hTs hk hT hne
-  have := (median_iff (geneTrees G k ω) hT hTs).2.2 (hmin _ hTs)
-  linarith
+  exact hω.2 T (isAstralOutput_of_isMQSSTOptimal _ isBipartition_of_mem_allBipartitions
+    ⟨hT, drawsFrom_allBipartitions hT.isUnrootedTree,
+      fun T' hT' _ => (median_iff (geneTrees G k ω) hT hT').2.2 (hmin T' hT')⟩)
 
 end Astral
