@@ -5,6 +5,9 @@ public import Astral.External.Degnan2013.FourTaxa
 public import Phylogenetics.MSC.Defs
 public import Mathlib.Probability.Independence.Basic
 public import Allman2011.Identifiability.Lemma5
+public import Allman2011.Model
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Phylogenetics.MSC.Small
 
 /-!
@@ -57,7 +60,34 @@ statements about samples are not vacuous. -/
 theorem exists_isMSCSample {X : Type u} [Fintype X] [DecidableEq X] (σ : SpeciesTree X) :
     ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
       (G : ℕ → Ω → Finset (Finset X)), IsMSCSample σ P G := by
-  sorry
+  letI mS : MeasurableSpace (Finset (Finset X)) := ⊤
+  have hsum : ∑ g, ENNReal.ofReal (σ.rootedDist id g) = 1 := by
+    rw [← ENNReal.ofReal_sum_of_nonneg (fun g _ => Allman2011.rootedDist_nonneg σ id g),
+      Allman2011.rootedDist_sum, ENNReal.ofReal_one]
+  let μ : Measure (Finset (Finset X)) := (PMF.ofFintype _ hsum).toMeasure
+  have hmeas : ∀ g : Finset (Finset X), MeasurableSet ({g} : Set (Finset (Finset X))) := fun _ =>
+    MeasurableSpace.measurableSet_top
+  have hμ : ∀ g, μ {g} = ENNReal.ofReal (σ.rootedDist id g) := fun g => by
+    simp only [μ]
+    rw [PMF.toMeasure_apply_singleton _ _ (hmeas g), PMF.ofFintype_apply]
+  -- the coordinates of the product
+  have hcyl : ∀ (s : Finset ℕ) (g : ℕ → Finset (Finset X)),
+      (⋂ i ∈ s, (fun ω : ℕ → Finset (Finset X) => ω i) ⁻¹' {g i}) = Set.pi (↑s) fun i => {g i} := by
+    intro s g
+    ext ω
+    simp [Set.mem_pi]
+  have hcoord : ∀ i g, Measure.infinitePi (fun _ : ℕ => μ)
+      ((fun ω : ℕ → Finset (Finset X) => ω i) ⁻¹' {g}) = μ {g} := by
+    intro i g
+    have := hcyl {i} fun _ => g
+    simp only [mem_singleton, Set.iInter_iInter_eq_left] at this
+    rw [this, Measure.infinitePi_pi (fun _ : ℕ => μ) (fun j _ => hmeas g), prod_singleton]
+  refine ⟨ℕ → Finset (Finset X), MeasurableSpace.pi, Measure.infinitePi fun _ => μ, inferInstance,
+    fun i ω => ω i, fun i g => (hmeas g).preimage (measurable_pi_apply i), fun s g => ?_,
+    fun i g => ?_⟩
+  · rw [hcyl, Measure.infinitePi_pi (fun _ : ℕ => μ) (fun i _ => hmeas (g i))]
+    exact prod_congr rfl fun i _ => (hcoord i (g i)).symm
+  · rw [Measure.real, hcoord, hμ, ENNReal.toReal_ofReal (Allman2011.rootedDist_nonneg σ id g)]
 
 /-- ASTRAL's input after `k` genes: the unrooted topologies of the first `k` gene trees. -/
 def geneTrees {Ω : Type*} (G : ℕ → Ω → Finset (Finset X)) (k : ℕ) (ω : Ω) :
