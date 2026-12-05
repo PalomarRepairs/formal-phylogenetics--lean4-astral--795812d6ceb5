@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ASTRAL: genome-scale coalescent-based species tree estimation"
+  description: >-
+    A formalization of S. Mirarab, R. Reaz, Md. S. Bayzid, T. Zimmermann, M. S. Swenson and
+    T. Warnow, "ASTRAL: genome-scale coalescent-based species tree estimation", Bioinformatics
+    30(17) (2014) i541-i548, with its Supplementary Material. ASTRAL estimates a species tree from
+    gene trees by finding the binary tree, with bipartitions from a given set X, that shares the
+    most quartet trees with the gene trees (Maximum Quartet Support Species Tree, MQSST), with a
+    dynamic program over clusters.
+
+
+    Proved: the dynamic program solves MQSST (Theorem 1), with explicit bounds on the number of
+    operations of its three steps, O(n^2 x^2 k) and O(n^4 k^3) in default mode; ASTRAL is
+    statistically consistent under the multispecies coalescent, run exactly and in default mode
+    (Theorem 2); and the supplement's Lemma 1 (each quartet tree of a tree maps to exactly two of
+    its nodes), the count of the quartet trees at a node, what the recursion computes, the final
+    score, the formula for the weights of tripartitions from the gene trees, and the remarks on the
+    median tree. MQSST is read over binary trees, as the paper's algorithm does: over all trees
+    Theorem 1 fails, and a counterexample is proved. The cited results that the proofs use are
+    proved, from the formalization of Allman, Degnan and Rhodes 2011. The NP-hardness of MQSST,
+    which the paper cites, is not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.PR"]
+  msc2020: ["92D15", "68W40", "05C05", "60J90", "62F12"]
+
+sources:
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    authors:
+      - "S. Mirarab"
+      - "R. Reaz"
+      - "Md. S. Bayzid"
+      - "T. Zimmermann"
+      - "M. S. Swenson"
+      - "T. Warnow"
+    id: "doi:10.1093/bioinformatics/btu462"
+    type: "article"
+    location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Anomalous unrooted gene trees"
+    authors:
+      - "James H. Degnan"
+    type: "article"
+    location: "Systematic Biology 62 (2013) 574-590, https://doi.org/10.1093/sysbio/syt023"
+    relationship: "background"
+    note: "On four taxa, the unrooted gene tree matching a binary species tree is strictly the most probable. Stated in Astral/External/Degnan2013 and proved from the four-taxon probabilities of Allman, Degnan and Rhodes 2011, Section 4.1, formalized in lean4-allman2011."
+  - title: "Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent"
+    authors:
+      - "Elizabeth S. Allman"
+      - "James H. Degnan"
+      - "John A. Rhodes"
+    type: "article"
+    location: "J. Math. Biol. 62 (2011) 833-862, https://doi.org/10.1007/s00285-010-0355-7"
+    relationship: "background"
+    note: "Lemma 5, the marginalization of the multispecies coalescent, which the proof of Theorem 2 uses without citing it, and the four-taxon probabilities. Stated in Astral/External/Allman2011 and proved by the theorems of lean4-allman2011."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Its module Phylogenetics.Tree.AstralDP defines the recursion and backtracking of ASTRAL and proves the optimality part of Theorem 1 by an argument on rooted trees; this formalization uses its definitions and proves Theorem 1 by the paper's argument."
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
+    relationship: "dependency"
+    note: "The formalization of Allman, Degnan and Rhodes 2011, which proves the cited results used here."
+
+status:
+  scope: >-
+    Every mathematical claim of Section 2 and of the supplement's Section 1 is formalized and
+    proved by the paper's arguments, except the NP-hardness of MQSST, which the paper cites from
+    Jiang, Kearney and Li 2001, which do not prove it; its formalization (the reduction of Lafond and Scornavacca 2019 from
+    Cyclic Ordering, the NP-hardness of Cyclic Ordering, and a framework of polynomial-time
+    reductions) is planned. MQSST and the median tree are read over binary trees; Theorem 1 assumes
+    that some binary tree draws its bipartitions from X, and Theorem 2 a binary species tree. Running times are
+    counts of the operations that the supplement charges, with no machine model. The experiments
+    are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 6 sub-agents (at most 2 at once) that reviewed the statements and the proofs, searched the literature and checked the report, without building."
+      cost:
+        wall_time: "2.9 hours elapsed (2026-12-05 14:42 to 17:35 UTC-6) to the audited formalization; 1.6 hours of sub-agent working time; tokens: 1.3 M output, 2.9 M input, 272 M cache reads"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the skill to formalize the paper, after questions on the ASTRAL family and its scope; four decisions of the maintainer on the reading of the paper (MQSST over binary trees, the supplement's descriptions as errors, the NP-hardness to be formalized by a reduction, running times as counts of operations)."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. An agent other than their writer reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/Astral/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/Astral/REPORT.md, Sections 3 and 4): MQSST is read over binary trees (E3, with
+    a counterexample over all trees), and so is the median tree (E8); Theorem 1 assumes that some
+    binary tree draws its bipartitions from X (E5); Theorem 2 assumes a binary species tree (E6);
+    the weight formula assumes binary gene trees (E2); the running times assume at least one gene
+    tree (E12). Proofs: every proof follows the paper's argument; two route
+    differences are uses of results that the paper leaves implicit (Section 7): the definition of
+    C(S) as a maximum, which the formalization proves of its recursion, and the marginalization of
+    the multispecies coalescent. Readings (Section 6): trees are split families and hierarchies;
+    gene trees a list, so topologies may repeat; the recursion takes values in WithBot R, with
+    W(A'|S - A'|empty) = 0 by the definition of W; ASTRAL's output is any tree that backtracking can
+    produce, whatever the rule for breaking ties; running times are counts of operations; gene
+    trees are an independent sequence with the multispecies coalescent law, and consistency means
+    that the probability that ASTRAL returns the unrooted species tree tends to one. Hypotheses that
+    the proofs do not need are dropped in the library (Section 5): Lemma 1 and the count of quartet
+    trees at a node hold for any tree, and the formulas for QI and W(N) for any three disjoint sets.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05, before the proofs: every statement against the paper"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the formal proofs against the paper's arguments, and the hidden assumptions of the statements"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the findings of the audit against the paper's text"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent and its helper, 2026-12-05: the report's account of the literature against the sources"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AstralChallenge"
+  statements:
+    - source: "Theorem 1 (optimality)"
+      lean: "AstralChallenge.theorem1"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "If some binary tree draws its bipartitions from X, ASTRAL returns a tree, and every tree it can return, whatever the rule for breaking ties, is an optimal solution of MQSST over binary trees."
+    - source: "Theorem 1 (running time)"
+      lean: "AstralChallenge.theorem1_time"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "At most 18 n^2 x^2 k operations of the supplement's three steps, for k >= 1 binary gene trees."
+    - source: "Theorem 1 (default mode)"
+      lean: "AstralChallenge.theorem1_default"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "In default mode x <= 2nk, and at most 72 n^4 k^3 operations."
+    - source: "Theorem 2 (exact version)"
+      lean: "AstralChallenge.theorem2_exact"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "For a binary species tree, the probability that ASTRAL run exactly on k independent gene trees returns the unrooted species tree tends to 1."
+    - source: "Theorem 2 (default mode)"
+      lean: "AstralChallenge.theorem2_default"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "The same in default mode, with the bipartitions of the gene trees."
+    - source: "Theorem 2 (the model)"
+      lean: "AstralChallenge.exists_isMSCSample"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "Independent gene trees under the multispecies coalescent exist on every species tree, so Theorem 2 is not vacuous."
+    - source: "The multispecies coalescent (three taxa)"
+      lean: "AstralChallenge.rootedDist_three"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "The model's rooted gene tree probabilities on three taxa are the known ones; ties the Challenge's definition of the coalescent to known values."
+    - source: "ASTRAL on identical gene trees"
+      lean: "AstralChallenge.returns_of_forall_eq"
+      module: "Astral.Challenge"
+      status: "proved"
+      note: "If every gene tree is the same binary tree, ASTRAL in default mode returns it; ties the Challenge's definitions of the score and of the algorithm to their meaning."
+
+acknowledgements: "Built on Lean 4, Mathlib, lean4-phylogenetics and lean4-allman2011. The formalization follows the paper by S. Mirarab, R. Reaz, Md. S. Bayzid, T. Zimmermann, M. S. Swenson and T. Warnow."
