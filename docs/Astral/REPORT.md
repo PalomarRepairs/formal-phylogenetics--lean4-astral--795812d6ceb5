@@ -53,7 +53,7 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| No anomalous unrooted gene tree on four taxa: for a binary species tree on four taxa, the matching unrooted gene tree is strictly more probable than every other unrooted topology | Proof of Theorem 2, "Unrooted quartet trees do not have anomaly zones (Degnan, 2013)" | J. H. Degnan, Syst. Biol. 62 (2013) 574-590 | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114) | The argument of Allman, Degnan, Rhodes 2011, Section 4.1, who state the fact (the paper's introduction cites both works for it): the four-taxon unrooted probabilities `1 - (2/3)e^{-t}` against `(1/3)e^{-t}`, from lean4-allman2011 |
+| No anomalous unrooted gene tree on four taxa: for a binary species tree on four taxa, the matching unrooted gene tree is strictly more probable than every other unrooted topology | Proof of Theorem 2, "Unrooted quartet trees do not have anomaly zones (Degnan, 2013)" | J. H. Degnan, Syst. Biol. 62 (2013) 574-590 | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117) | The argument of Allman, Degnan, Rhodes 2011, Section 4.1: the four-taxon unrooted probabilities `1 - (2/3)e^{-t}` against `(1/3)e^{-t}`, from lean4-allman2011. Degnan derives the fact from the most probable rooted gene tree (p. 574), which alone does not compare unrooted probabilities |
 | Marginalization: the gene trees restricted to a set of taxa follow the multispecies coalescent on the restricted species tree | Proof of Theorem 2, implicitly: Degnan's statement is applied to each set of four species | E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62 (2011) 833-862, Lemma 5 | [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) | The source's argument, in lean4-allman2011 ([`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Identifiability/Lemma5.lean#L56)) |
 
 ### Standard facts used without citation
@@ -85,21 +85,21 @@ The problem is MQSST with all bipartitions: a binary tree sharing the most quart
 gene trees, each counted as often as gene trees induce it; Bansal, Dong and Fernández-Baca (2011)
 pose it as the median tree problem for the quartet distance, and Lafond and Scornavacca call it
 Weighted Quartet Consensus. The cited paper, Jiang, Kearney, Li (SIAM J. Comput. 30 (2001)
-1942-1961), gives a polynomial-time approximation scheme for assembling a tree from a set of quartet
-topologies with one topology on each set of four taxa, and a method of "quartet cleaning"; Lafond and
-Scornavacca, who cite it, credit it with the name of the consensus problem and with a scheme that
-extends to it only for a constant number of trees. Bryant and Steel (J. Algorithms 38 (2001)
-237-259) note that quartet optimization with arbitrary weights is NP-hard by a reduction from
-quartet compatibility, which does not cover weights given by trees on all the species. Bansal, Dong
-and Fernández-Baca conjecture that the problem is NP-hard, and so does Mirarab's thesis (2015).
-Lafond and Scornavacca (arXiv 2016; CPM 2017; Theor. Comput. Sci. 769 (2019) 1-17) state that its
-complexity "has remained open so far", and prove it NP-hard by a reduction from Cyclic Ordering,
-already for binary input trees.
+1942-1961), proves Maximum Quartet Consistency NP-complete for complete sets of quartet topologies
+(its Section 4), and recalls that it is NP-hard for incomplete sets and MAX-SNP-hard with weights;
+the input of that problem is a set of quartet topologies, one on each set of four taxa, not the
+quartet trees of gene trees with their multiplicities. Its Section 5 defines the quartet consensus
+problem, which is the paper's, and solves it with its approximation scheme when the number of trees
+is constant; it does not prove it hard. Bryant and Steel (J. Algorithms 38 (2001) 237-259) note that
+quartet optimization with arbitrary weights is NP-hard by a reduction from quartet compatibility,
+which does not cover weights given by trees on all the species. Bansal, Dong and Fernández-Baca
+conjecture that the problem is NP-hard, and so does Mirarab's thesis (2015). Lafond and Scornavacca
+(arXiv 2016; CPM 2017; Theor. Comput. Sci. 769 (2019) 1-17) state that its complexity "has remained
+open since it was posed in 2008", and prove it NP-hard by a reduction from Cyclic Ordering, already
+for binary input trees.
 
 The claim is true, but the cited work does not prove it; the first proof is Lafond and
-Scornavacca's. It is not formalized yet (Section 9); its formalization follows their proof. The full
-text of Jiang, Kearney and Li could not be read for this audit: what it contains is taken from its
-abstract and from the works that cite it.
+Scornavacca's. It is not formalized yet (Section 9); its formalization follows their proof.
 
 ### E2. Section 2, the input of MQSST: "set `T` of unrooted gene trees"
 
@@ -349,14 +349,14 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 | Supp. Cor 1 | [`Astral.supp_corollary1`](../../Astral/Approach/RunningTime.lean#L252) | – |
 | Thm 1, time | [`Astral.theorem1_time`](../../Astral/Approach/RunningTime.lean#L277) | – |
 | Thm 1, default | [`Astral.theorem1_default`](../../Astral/Approach/RunningTime.lean#L285) | – |
-| Thm 2, quartets | [`Astral.quartet_prob_lt`](../../Astral/Approach/Coalescent.lean#L288) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
-| Thm 2, unique max | [`Astral.unique_max`](../../Astral/Approach/Theorem2.lean#L297) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
+| Thm 2, quartets | [`Astral.quartet_prob_lt`](../../Astral/Approach/Coalescent.lean#L288) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
+| Thm 2, unique max | [`Astral.unique_max`](../../Astral/Approach/Theorem2.lean#L297) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
 | Thm 2, gene tree | [`Astral.gene_tree_eq`](../../Astral/Approach/Theorem2.lean#L316) | – |
-| Thm 2, exact | [`Astral.theorem2_exact`](../../Astral/Approach/Theorem2.lean#L332) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
-| Thm 2, default | [`Astral.theorem2_default`](../../Astral/Approach/Theorem2.lean#L356) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
+| Thm 2, exact | [`Astral.theorem2_exact`](../../Astral/Approach/Theorem2.lean#L332) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
+| Thm 2, default | [`Astral.theorem2_default`](../../Astral/Approach/Theorem2.lean#L356) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
 | Thm 2, note | [`Astral.thm2_note`](../../Astral/Approach/Theorem2.lean#L397) | – |
 | Median | [`Astral.median_iff`](../../Astral/Approach/Median.lean#L55) | – |
-| Median, consistent | [`Astral.median_consistent`](../../Astral/Approach/Median.lean#L103) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L114), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
+| Median, consistent | [`Astral.median_consistent`](../../Astral/Approach/Median.lean#L103) | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117), [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) |
 
 Every proof uses the results that the paper's proof cites ([`docs/Astral/paper_routes.tsv`](paper_routes.tsv), written
 from the text, since the paper has no TeX source), except the differences recorded in
@@ -386,17 +386,17 @@ marked as such. Crossref lists no erratum or correction of the paper, and none w
   [doi:10.1007/BF02618470](https://doi.org/10.1007/BF02618470)) proves that deciding whether a set of
   quartet trees is compatible with one tree is NP-complete. Jiang, Kearney and Li (SIAM J. Comput. 30
   (2001) 1942-1961, [doi:10.1137/S0097539799361683](https://doi.org/10.1137/S0097539799361683); FOCS
-  1998) give a polynomial-time approximation scheme for building a tree from a dense set of quartet
-  topologies, and a method of quartet cleaning; the paper cites them for the NP-hardness of its
-  problem (E1).
+  1998; text read) prove Maximum Quartet Consistency NP-complete for complete sets of quartet
+  topologies, give a polynomial-time approximation scheme for it and a method of quartet cleaning,
+  and apply the scheme to the quartet consensus problem for a constant number of trees; the paper
+  cites them for the NP-hardness of its problem (E1).
 - Bryant and Steel, "Constructing optimal trees from quartets" (J. Algorithms 38 (2001) 237-259,
-  [doi:10.1006/jagm.2000.1133](https://doi.org/10.1006/jagm.2000.1133); SODA 1999; read in the
-  authors' preprint, whose theorem numbers are used here). They solve Split Constrained Quartet
+  [doi:10.1006/jagm.2000.1133](https://doi.org/10.1006/jagm.2000.1133); SODA 1999; text read). They solve Split Constrained Quartet
   Optimization: given weights on quartet trees, a set of splits and a bound `d` on the degrees, find a
   tree whose splits are in the set, with degrees at most `d`, of largest total weight. Their Theorem
   2.2 gives a dynamic program over the clusters of the splits, in `O(n⁴k + n²dk^{d-1})` time for `k`
-  splits; without the degree bound the problem is NP-complete for general nonnegative weights (their
-  Theorem 3.3). Their Section 1.3 proposes the use that ASTRAL makes of it: the splits that appear in
+  splits; without the degree bound the problem is NP-complete, even with nonnegative weights (their
+  Theorem 3.3). Their Section 1.3.3 proposes the use that ASTRAL makes of it: the splits that appear in
   at least one input tree, and each quartet tree weighted by the number of input trees that display
   it. For binary trees (`d = 3`) this is the problem of Theorem 1 and an algorithm for it, with a
   proof, years before the paper, which does not cite it. Lafond and Scornavacca (below) describe
@@ -424,9 +424,10 @@ marked as such. Crossref lists no erratum or correction of the paper, and none w
   `1 - (2/3)e^{-t}` for the matching quartet tree and `(1/3)e^{-t}` for each other, and states that
   the most probable unrooted gene tree has the topology of the species tree, the fact that Theorem 2
   needs (Section 2). Degnan (Syst. Biol. 62 (2013) 574-590,
-  [doi:10.1093/sysbio/syt023](https://doi.org/10.1093/sysbio/syt023); abstract read) shows that
+  [doi:10.1093/sysbio/syt023](https://doi.org/10.1093/sysbio/syt023); text read) shows that
   anomalous unrooted gene trees exist for every species tree topology on seven taxa or more, and
-  characterizes them on five and six; the paper cites it for the four-taxon fact. Degnan, DeGiorgio,
+  characterizes them on five and six; his introduction states the four-taxon fact, for which the
+  paper cites him, and derives it from the most probable rooted gene tree. Degnan, DeGiorgio,
   Bryant and Rosenberg (Syst. Biol. 58 (2009) 35-54) prove that the R* consensus, built from the most
   frequent rooted triple on each set of three taxa, is consistent: a consensus of gene trees built
   from dominant triples, where ASTRAL maximizes the total agreement.
@@ -461,14 +462,17 @@ Neither builds on the paper, nor the paper on them; neither solves MQSST exactly
   text read) derives `O(nk|X|^{1.726})` for ASTRAL-II (its Corollary 1) and runs in
   `O(D (nk)^{1.726})`, with `D = O(nk)`, by keeping `|X| = O(nk)` (its Theorem 1). No later work says
   that the paper's analysis is wrong.
-- Complexity. Lafond and Scornavacca (arXiv
+- Complexity and approximation. Lafond and Scornavacca (arXiv
   [1610.00505](https://arxiv.org/abs/1610.00505), 2016; CPM 2017; Theor. Comput. Sci. 769 (2019) 1-17,
-  [doi:10.1016/j.tcs.2018.10.005](https://doi.org/10.1016/j.tcs.2018.10.005); text of the arXiv version
-  read) prove Weighted Quartet Consensus NP-hard (E1), answering the question of Bansal, Dong and
-  Fernández-Baca and of Mirarab's thesis; they give a deterministic 1/2-approximation, and show, from
-  Bansal, Dong and Fernández-Baca's bound for the best input tree, that ASTRAL's output is a
-  2-approximation for the minimization version. They conjecture that ASTRAL does better than factor
-  2, and ask whether the problem admits a polynomial-time approximation scheme.
+  [doi:10.1016/j.tcs.2018.10.005](https://doi.org/10.1016/j.tcs.2018.10.005); text read) prove Weighted
+  Quartet Consensus NP-hard (E1), answering the question of Bansal, Dong and Fernández-Baca and of
+  Mirarab's thesis. In the journal version they give a polynomial-time approximation scheme, from
+  Jiang, Kearney and Li's, which they call impractical, and a practical 1/2-approximation; they show,
+  from Bansal, Dong and Fernández-Baca's bound for the best input tree, that ASTRAL's output is a
+  2-approximation for the minimization version, Weighted Minimum Quartet Inconsistency, and that
+  ASTRAL cannot be an approximation scheme: on one of their instances it attains 176 of the optimal
+  180 quartet trees. They conjecture that ASTRAL does better than factor 2 for the minimization
+  version.
 - Drafts in the collection's catalogue of open questions,
   [phylogenetics-open-questions](https://github.com/vltanh/phylogenetics-open-questions), unrefereed,
   claim answers to questions posed near the paper: to Lafond and Scornavacca's question on ASTRAL's
@@ -530,9 +534,9 @@ Neither builds on the paper, nor the paper on them; neither solves MQSST exactly
 
 ### Open directions
 
-- Approximating the quartet median. Lafond and Scornavacca ask how well Weighted Minimum Quartet
-  Inconsistency can be approximated, and whether Weighted Quartet Consensus admits a
-  polynomial-time approximation scheme. ASTRAL in default mode does not do better than `2 - 2/k` in
+- Approximating the quartet median. Weighted Quartet Consensus has an approximation scheme, an
+  impractical one; Lafond and Scornavacca ask how well its minimization version, Weighted Minimum
+  Quartet Inconsistency, can be approximated. ASTRAL in default mode does not do better than `2 - 2/k` in
   the worst case (Section 10), so a ratio below 2 for all `k` needs another algorithm than the best
   tree with the bipartitions of the input trees: for example one that adds bipartitions absent from
   all inputs, as the median tree may need.

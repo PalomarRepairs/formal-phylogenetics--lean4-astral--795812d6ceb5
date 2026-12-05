@@ -5,10 +5,12 @@ J. H. Degnan, *Anomalous unrooted gene trees*, Systematic Biology 62 (2013) 574â
 
 ## The statement
 
-[`External.Degnan2013.unrootedDist_lt_matching`](FourTaxa.lean#L114): for a binary species tree on four taxa, under the
+[`External.Degnan2013.unrootedDist_lt_matching`](FourTaxa.lean#L117): for a binary species tree on four taxa, under the
 multispecies coalescent with one lineage per taxon, the unrooted gene tree topology that matches the
 species tree is strictly more probable than every other unrooted topology: there is no anomalous
-unrooted gene tree on four taxa.
+unrooted gene tree on four taxa. Degnan states it in the Introduction (p. 574): "taking the most
+frequently occurring unrooted gene-tree topology is a consistent estimator of the unrooted
+species-tree topology when there are only four species".
 
 ## How the paper uses it
 
@@ -22,7 +24,9 @@ species, through the marginalization of the multispecies coalescent, which it le
 
 ## The proof
 
-The argument of Allman, Degnan, Rhodes, *Identifying the rooted species tree from the distribution of
+Degnan argues from rooted gene trees: on four taxa the most probable rooted gene tree has the
+unrooted topology of the species tree. That alone does not compare the probabilities of unrooted
+topologies, which are sums over rootings. The proof here is the argument of Allman, Degnan, Rhodes, *Identifying the rooted species tree from the distribution of
 unrooted gene trees under the coalescent*, J. Math. Biol. 62 (2011), Section 4.1, who state the fact:
 the unrooted gene trees on four taxa have probabilities `1 - (2/3) e^{-t}` for the matching quartet
 tree and `(1/3) e^{-t}` for each of the two others, where `t > 0` is the length of the internal edge,
