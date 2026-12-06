@@ -63,7 +63,8 @@ The paper cites the NP-hardness of the problem (E1), whose proof is Lafond and S
 (Theoretical Computer Science 2019, Theorem 1): a reduction from Cyclic Ordering to Weighted
 Quartet Consensus, which is MQSST with all bipartitions. Its correctness is proved for the paper's
 score: an instance of Cyclic Ordering is satisfiable exactly when some binary tree reaches the
-threshold against the reduction's gene trees ([`Astral.cyclicOrdering_iff`](Astral/Approach/Hardness.lean#L54), from
+threshold against the reduction's gene trees, whose outer trees `W` and `Z` are here rooted
+caterpillars ([`Astral.cyclicOrdering_iff`](Astral/Approach/Hardness.lean#L62), from
 [`External.LafondScornavacca2019.reduction`](Astral/External/LafondScornavacca2019/Reduction.lean#L200)). The proof bounds the score of every tree directly,
 without their lemma that optimal trees are augmented caterpillars (the report, Section 11).
 

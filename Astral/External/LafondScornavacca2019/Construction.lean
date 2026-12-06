@@ -33,7 +33,7 @@ variable {n N : ℕ}
 /-! ### Lemma 1 -/
 
 /-- **Lemma 1** (`lafond2019:lem:triples-to-pairs`, Lafond, Scornavacca 2019, Lemma 1). A linear
-ordering satisfies the triple `(a, b, c)` of distinct elements exactly when two of `a < b`, `b < c`,
+ordering satisfies the triple `(a, b, c)` of distinct elements if and only if exactly two of `a < b`, `b < c`,
 `c < a` hold in it. -/
 theorem isCyclic_iff {π : Fin n ≃ Fin n} {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c)
     (hca : c ≠ a) :
@@ -114,6 +114,11 @@ theorem genePos_injective {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (g :
   split_ifs
   · exact fwd_injective _ _
   · exact bwd_injective _ _
+
+/-- The gene trees are binary trees on all the leaves. -/
+theorem isBinaryTree_geneTree (hN : 0 < N) {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n)
+    (g : Fin m × Fin 3 × Bool) : IsBinaryTree (geneTree (N := N) C g) :=
+  isBinaryTree_tree hN (genePos_injective C g)
 
 /-- The score of a tree `M` against the gene trees: the number of their quartet trees, with
 multiplicity, that `M` displays. -/

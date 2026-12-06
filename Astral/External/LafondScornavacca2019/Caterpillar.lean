@@ -8,8 +8,8 @@ public import Phylogenetics.Tree.Metric
 
 M. Lafond, C. Scornavacca, *On the Weighted Quartet Consensus problem*, Theor. Comput. Sci. 769
 (2019) 1–17, Section 3. From an instance of Cyclic Ordering on `n` elements, the reduction builds
-`(W, Z)`-augmented caterpillars `(W|x₁|…|xₙ|Z)`: a path whose two ends carry rooted binary trees `W`
-and `Z` on many leaves, and whose other nodes carry the elements, in some order.
+`(W, Z)`-augmented caterpillars `(W|x₁|…|xₙ|Z)`: a path whose nodes carry the elements, in some
+order, and whose two ends carry, besides, rooted binary trees `W` and `Z` on many leaves.
 
 ## Conventions
 

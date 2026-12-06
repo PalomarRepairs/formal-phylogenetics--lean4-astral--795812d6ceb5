@@ -8,12 +8,14 @@ earlier version in CPM 2017, [arXiv:1610.00505](https://arxiv.org/abs/1610.00505
 ## The statements
 
 - `External.LafondScornavacca2019.isCyclic_iff` (Lemma 1, `lafond2019:lem:triples-to-pairs`): a
-  linear ordering satisfies a triple `(a, b, c)` of distinct elements exactly when two of `a < b`,
-  `b < c`, `c < a` hold in it.
-- `External.LafondScornavacca2019.reduction` (Theorem 1, `lafond2019:thm:np-hard`): from an instance
-  of Cyclic Ordering with `m` triples on `n` elements, the reduction builds, for each triple, six
-  `(W, Z)`-augmented caterpillars (`geneTree`); the instance is satisfiable exactly when some binary
-  tree shares at least `threshold n m N` quartet trees, with multiplicity, with them.
+  linear ordering satisfies a triple `(a, b, c)` of distinct elements if and only if exactly two
+  of `a < b`, `b < c`, `c < a` hold in it.
+- `External.LafondScornavacca2019.reduction` (the correctness of the reduction in the proof of
+  Theorem 1, `lafond2019:thm:np-hard`): from an instance of Cyclic Ordering with `m` triples of
+  distinct elements on `n` elements, the reduction builds, for each triple, six `(W, Z)`-augmented
+  caterpillars (`geneTree`, binary trees by `isBinaryTree_geneTree`), with `W` and `Z` on
+  `N > 6mn⁴` leaves; the instance is satisfiable exactly when some binary tree shares at least
+  `threshold n m N` quartet trees, with multiplicity, with them.
 
 ## How the paper uses it
 
@@ -25,12 +27,12 @@ paper's objective, `Astral.score`, through `Astral.score_geneTrees`.
 
 ## The proof
 
-The source's construction and counts, with two changes (the docstring of `reduction`):
+The source's construction and counts, with these changes (the docstring of `reduction`):
 
 - `W` and `Z`, which the source allows to have any topology and `(nm)¹⁰⁰` leaves, are here rooted
   caterpillars on `N` leaves, with `N > 6mn⁴`.
 - For the converse, the source's Lemma 3 (every optimal tree is a `(W, Z)`-augmented caterpillar,
-  proved in its appendix) is not used. For any binary tree `M` and leaves `w` of `W` and `z` of `Z`,
+  proved in its Section 3) is not used. For any binary tree `M` and leaves `w` of `W` and `z` of `Z`,
   the relation "`M` displays `wx|yz`" is a strict partial order on the elements (`rel_asymm`,
   `rel_trans`). If no ordering satisfies the triples, a linear extension of it (Szpilrajn,
   `exists_equiv_lt_of_strictOrder`) and Lemma 1 give a triple with at most one pair in the order,

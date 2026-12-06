@@ -13,8 +13,10 @@ Ordering, NP-complete by Galil and Megiddo (1977), to the decision version of th
 whose bipartitions are all bipartitions of the species.
 
 This module states the reduction's correctness for the paper's objective (`cyclicOrdering_iff`):
-the gene trees `geneTrees C` of an instance `C` of Cyclic Ordering admit a binary tree with score at
-least `threshold n m N` exactly when the instance is satisfiable.
+the gene trees `geneTrees C` of an instance `C` of Cyclic Ordering, binary trees on the elements and
+the leaves of two rooted caterpillars `W` and `Z` (`isBinaryTree_geneTrees`), admit a binary tree
+with score at least `threshold n m N` exactly when the instance is satisfiable. The source allows
+`W` and `Z` any topology.
 -/
 
 @[expose] public noncomputable section
@@ -46,9 +48,15 @@ theorem score_geneTrees (C : Fin m → Fin n × Fin n × Fin n) (M : Finset (Fin
   rw [sum_congr rfl fun s _ => h s, sum_comm, Nat.cast_sum]
   simp only [sum_boole]
 
-/-- **Lafond and Scornavacca's reduction, for MQSST** (Lafond, Scornavacca 2019, Theorem 1). For
+/-- The gene trees of the reduction are binary trees. -/
+theorem isBinaryTree_geneTrees (hN : 0 < N) (C : Fin m → Fin n × Fin n × Fin n) (i : Fin (m * 6)) :
+    IsBinaryTree (geneTrees (N := N) C i) :=
+  isBinaryTree_geneTree hN C _
+
+/-- **Lafond and Scornavacca's reduction, for MQSST** (Lafond, Scornavacca 2019, the correctness of
+the reduction in the proof of Theorem 1). For
 an instance `C` of Cyclic Ordering on `n` elements with `m` triples of distinct elements, and
-`N > 6mn⁴` leaves in each outer tree, the instance is satisfiable exactly when some binary tree,
+`N > 6mn⁴` leaves in each of the rooted caterpillars `W` and `Z`, the instance is satisfiable exactly when some binary tree,
 which draws its bipartitions from all bipartitions, has MQSST score at least `threshold n m N`
 against the gene trees `geneTrees C`. -/
 theorem cyclicOrdering_iff (C : Fin m → Fin n × Fin n × Fin n) (hC : Distinct C)

@@ -57,8 +57,8 @@ Status of the formalization:
 | --- | --- | --- | --- | --- |
 | No anomalous unrooted gene tree on four taxa: for a binary species tree on four taxa, the matching unrooted gene tree is strictly more probable than every other unrooted topology | Proof of Theorem 2, "Unrooted quartet trees do not have anomaly zones (Degnan, 2013)" | J. H. Degnan, Syst. Biol. 62 (2013) 574-590 | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117) | The argument of Allman, Degnan, Rhodes 2011, Section 4.1: the four-taxon unrooted probabilities `1 - (2/3)e^{-t}` against `(1/3)e^{-t}`, from lean4-allman2011. Degnan derives the fact from the most probable rooted gene tree (p. 574), which alone does not compare unrooted probabilities |
 | Marginalization: the gene trees restricted to a set of taxa follow the multispecies coalescent on the restricted species tree | Proof of Theorem 2, implicitly: Degnan's statement is applied to each set of four species | E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62 (2011) 833-862, Lemma 5 | [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) | The source's argument, in lean4-allman2011 ([`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Identifiability/Lemma5.lean#L56)) |
-| A linear ordering satisfies a triple `(a, b, c)` of distinct elements exactly when two of `a < b`, `b < c`, `c < a` hold in it | The reduction below | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Lemma 1 | [`External.LafondScornavacca2019.isCyclic_iff`](../../Astral/External/LafondScornavacca2019/Construction.lean#L38) | The source's case check |
-| The reduction from Cyclic Ordering: an instance with `m` triples on `n` elements is satisfiable exactly when some binary tree shares at least `K_wz + K_out + 4m\|W\|\|Z\|` quartet trees, with multiplicity, with the six augmented caterpillars of each triple | Section 2, the NP-hardness of the problem, which the paper cites from Jiang et al. 2001 (E1); stated for the paper's score in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54) | Lafond, Scornavacca 2019, Theorem 1 | [`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200) | The source's construction and counts, with rooted caterpillars of `N > 6mn⁴` leaves for `W` and `Z`. For the converse, in place of the source's Lemma 3 (every optimal tree is a `(W, Z)`-augmented caterpillar), the relation `wx\|yz` of any tree is a strict partial order, whose linear extension gives the source's ordering (Section 11) |
+| A linear ordering satisfies a triple `(a, b, c)` of distinct elements if and only if exactly two of `a < b`, `b < c`, `c < a` hold in it | The reduction below | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Lemma 1 | [`External.LafondScornavacca2019.isCyclic_iff`](../../Astral/External/LafondScornavacca2019/Construction.lean#L38) | The source's case check |
+| The reduction from Cyclic Ordering: an instance with `m` triples on `n` elements is satisfiable exactly when some binary tree shares at least `K_wz + K_out + 4m\|W\|\|Z\|` quartet trees, with multiplicity, with the six augmented caterpillars of each triple | Section 2, the NP-hardness of the problem, which the paper cites from Jiang et al. 2001 (E1); stated for the paper's score in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62) | Lafond, Scornavacca 2019, the correctness of the reduction in the proof of Theorem 1 | [`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200) | The source's construction and counts, with rooted caterpillars of `N > 6mn⁴` leaves for `W` and `Z`. For the converse, in place of the source's Lemma 3 (every optimal tree is a `(W, Z)`-augmented caterpillar), the relation `wx\|yz` of any tree is a strict partial order, whose linear extensions, one for each pair of leaves `w`, `z`, play the role of the source's ordering (Section 11) |
 
 ### Standard facts used without citation
 
@@ -103,7 +103,7 @@ open since it was posed in 2008", and prove it NP-hard by a reduction from Cycli
 for binary input trees.
 
 The claim is true, but the cited work does not prove it; the first proof is Lafond and
-Scornavacca's. Their reduction is proved, for the paper's score, in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54);
+Scornavacca's. Their reduction is proved, for the paper's score, in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62);
 the NP-hardness of Cyclic Ordering and the polynomial-time computability of the reduction, which
 turn it into the claim, are not formalized (Section 9).
 
@@ -371,7 +371,7 @@ from the text, since the paper has no TeX source), except the differences record
 ## 9. Not formalized
 
 - The NP-hardness of MQSST (Section 2, E1), in part. The reduction of Lafond and Scornavacca from
-  Cyclic Ordering is proved correct ([`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54)). Not formalized: the NP-hardness
+  Cyclic Ordering is proved correct ([`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62)). Not formalized: the NP-hardness
   of Cyclic Ordering (Galil and Megiddo 1977), and a framework of polynomial-time reductions in which
   the reduction's map is computable in polynomial time, which no Lean library on this project's
   versions of Lean and Mathlib provides.
@@ -569,7 +569,7 @@ Neither builds on the paper, nor the paper on them; neither solves MQSST exactly
   [`Astral.card_filter_isAnchorOf_le`](../../Astral/Approach/Recursion.lean#L423) for any rooted tree); the formalization follows the paper's
   route through Lemma 1.
 - Lafond and Scornavacca's Theorem 1 without their Lemma 3. The converse of the reduction takes an
-  optimal tree, shows by Lemma 3 (a page of their appendix, with leaf removal and regrafting) that it
+  optimal tree, shows by Lemma 3 (over a page of their Section 3, removing leaves of `W` and `Z` and grafting the trees back) that it
   is a `(W, Z)`-augmented caterpillar, and orders the elements along it. Any tree `M` will do: for
   leaves `w` of `W` and `z` of `Z`, the relation "`M` displays `wx|yz`" is a strict partial order on
   the elements, since two sides of `M` that hold `w` and avoid `z` are nested. If no ordering

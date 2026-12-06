@@ -177,8 +177,8 @@ theorem sum_WZ_eq {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (M : Finset 
 /-! ### The reduction -/
 
 /-- The threshold of the instance: `K_wz + K_out + 4m|W||Z|` in the source, with `K_wz = 6m·bCount n N`
-quartet trees with two leaves of `W` or of `Z` (its Remark 1), and
-`K_out = 3m|W||Z|(C(n - 2, 2) + 2(n - 2))` out-quartets (its Lemma 2), which is
+quartet trees with two leaves of `W` or of `Z` (defined before its Remark 1), and
+`K_out = 3m|W||Z|(C(n - 2, 2) + 2(n - 2))`, half the out-quartets (defined before its Lemma 2), which is
 `3m|W||Z|(C(n, 2) - 1)`. -/
 def threshold (n m N : ℕ) : ℕ := 6 * m * bCount n N + N ^ 2 * (m * (3 * (n.choose 2 - 1)) + 4 * m)
 
@@ -195,7 +195,7 @@ Departure from the source: its construction and its counts, with rooted caterpil
 `Z` and `N > 6mn⁴` for `|W| = |Z| = (nm)¹⁰⁰`. For the converse, the source takes an optimal tree,
 which its Lemma 3 shows to be a `(W, Z)`-augmented caterpillar, and orders the elements along it.
 Here, for any binary tree `M` and any leaves `w`, `z`, the relation `wx|yz` of `M` is a strict
-partial order whose linear extension plays the role of that ordering, and the quartet trees with two
+partial order whose linear extensions, one for each pair `w`, `z`, play the role of that ordering, and the quartet trees with two
 leaves of `W` or of `Z` are bounded by those of a gene tree: Lemma 3 is not needed. -/
 theorem reduction {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (hC : Distinct C)
     (hN : 6 * m * n ^ 4 < N) :
@@ -335,8 +335,8 @@ theorem reduction {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (hC : Distin
           (n ^ 4 + 2 * N * n ^ 3) := fun g => by
       rw [card_filter_eq_add (fun s => Displays M s ∧ Displays (geneTree (N := N) C g) s)]
       have h1 := card_B_le C M g
-      have h3 := card_R_le M (isBinaryTree_tree hN0 (genePos_injective C g)).isUnrootedTree
-      unfold geneTree at h1 ⊢
+      have h3 := card_R_le M (isBinaryTree_geneTree hN0 C g).isUnrootedTree
+      unfold geneTree at h1 h3 ⊢
       omega
     have hscore : score' C M ≤ 6 * m * bCount n N +
         ∑ i, ∑ j, ∑ k, ∑ r : Fin 3, ∑ d : Bool, #(univ.filter fun p : Fin n × Fin n =>
