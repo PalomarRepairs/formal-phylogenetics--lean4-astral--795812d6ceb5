@@ -59,3 +59,36 @@ Figures, from 2026-12-05 14:42 CST (UTC-06:00) to the commit that completes [`RE
 The figures come from the session transcript (the skill's `scripts/session_stats.py`). They leave
 out the maintainer's time, the questions on the ASTRAL family that preceded the request, and the
 work after the commit that completes the report (these credits, the packaging checks).
+
+## The NP-hardness (2026-12-05)
+
+The paper cites the NP-hardness of MQSST. The maintainer decided that it be formalized by a
+reduction, then that the whole proof be formalized, its general part in a package of its own,
+[lean4-complexity](https://github.com/vltanh/lean4-complexity).
+
+- Lafond and Scornavacca's reduction (main session): its correctness, with a converse that does not
+  use their Lemma 3 (the report, Section 11), stated for the paper's score; then an independent
+  review against the published paper (one sub-agent), whose findings were applied.
+- Galil and Megiddo's Theorem 3 (main session, in lean4-complexity), by the source's arguments,
+  with its table of orderings checked by the kernel.
+- Polynomial time: a search for Lean libraries of complexity theory found that the CSLib frontier
+  library, on this project's versions of Lean and Mathlib, proves the Cook–Levin theorem and the
+  NP-completeness of 3-SAT with three distinct variables per clause, with combinators that certify
+  polynomial time on multi-tape Turing machines. lean4-complexity requires it: there the reduction of
+  Galil and Megiddo is computed, certified and proved correct through Theorem 3, Cyclic Ordering is
+  proved in NP and NP-complete, and the result is packaged for Palomar.
+- In this repository (main session): the closed form of `|B(T)|`, the construction computed on
+  lists and certified polynomial-time, the transport of trees and scores along a renaming of the
+  species, the encoded decision problem and its NP-hardness.
+- Verification: the audits and the route checks of both repositories, Comparator, Palomar's local
+  checks; the new statements reviewed by one sub-agent, which found no error and suggested an
+  example that exercises chained inference, added to lean4-complexity's Palomar entry.
+
+Figures, from 2026-12-05 17:45 CST, after the first publication, to 22:45 CST:
+
+- elapsed time: 5.0 hours, in the same session, continued across summaries of the context;
+- sub-agents: 2 (the reviewer of the reduction and the reviewer of the new statements), one at a
+  time, 0.2 hours of working time; they read and searched, and did not build;
+- sub-agents: 60 tool calls; tokens: 0.06 M output, 0.34 M input, 6 M cache reads;
+- main session: 439 tool calls; tokens: 0.65 M output, 1.20 M input, 167 M cache reads.
+

@@ -34,6 +34,9 @@ degnan2013:four	theorem	0
 allman2011:lem:margin	lemma	0
 lafond2019:lem:triples-to-pairs	lemma	0
 lafond2019:thm:np-hard	theorem	0
+lafond2019:polytime	claim	0
+galil1977:np-complete	theorem	0
+np-hard	claim	0	lafond2019:thm:np-hard,lafond2019:polytime,galil1977:np-complete
 thm2:quartet	claim	1	degnan2013:four
 thm2:unique	claim	1	thm2:quartet
 thm2:gene-tree	claim	0

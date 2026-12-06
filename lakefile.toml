@@ -27,6 +27,13 @@ name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
 rev = "d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78"
 
+# Computational complexity: Cyclic Ordering and its NP-completeness, on the polynomial-time
+# computation, NP and reductions of the CSLib frontier library.
+[[require]]
+name = "Complexity"
+git = "https://github.com/vltanh/lean4-complexity"
+rev = "4df0fac3d9cc910dd1a3b5ac6b7b48bcd0e9e375"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
@@ -39,11 +46,6 @@ rev = "v4.37.0-rc1"
 # The paper's library, in the namespace Astral: general mathematics in Astral/Basic/, the
 # results the paper cites in Astral/External/, the definitions of the Challenge in
 # Astral/Defs.lean, and the paper's sections.
-# Computational complexity: Cyclic Ordering, polynomial-time reductions, NP-hardness.
-[[require]]
-name = "Complexity"
-path = "../../../../lean4-complexity"
-
 [[lean_lib]]
 name = "Astral"
 globs = ["Astral.+"]

@@ -2,7 +2,7 @@
 
 [![Lean Action CI](https://github.com/formal-phylogenetics/lean4-astral/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-astral/actions/workflows/lean_action_ci.yml)
 
-This repository is a Lean 4 formalization, in progress, of Siavash Mirarab, Rezwana Reaz, Md. Shamsuzzoha
+This repository is a Lean 4 formalization of Siavash Mirarab, Rezwana Reaz, Md. Shamsuzzoha
 Bayzid, Théo Zimmermann, M. Shel Swenson and Tandy Warnow (2014), "ASTRAL: genome-scale
 coalescent-based species tree estimation", Bioinformatics 30(17), i541-i548,
 [doi:10.1093/bioinformatics/btu462](https://doi.org/10.1093/bioinformatics/btu462), with its
@@ -13,9 +13,10 @@ problem in polynomial time (Theorem 1) and that ASTRAL is statistically consiste
 multispecies coalescent (Theorem 2).
 
 Every mathematical claim of the paper and of its supplement is formalized and proved, by the paper's
-own arguments, except the NP-hardness of MQSST, which the paper cites: of its proof, the reduction
-of Lafond and Scornavacca from Cyclic Ordering is proved, and the rest is not formalized (below).
-The results that the proofs take from other works are proved too, and no result is assumed. The paper belongs to the hub
+own arguments. The NP-hardness of MQSST, which the paper cites, is proved by Lafond and
+Scornavacca's polynomial-time reduction from Cyclic Ordering, which Galil and Megiddo proved
+NP-complete (below). The results that the proofs take from other works are proved too. The paper
+belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
 [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -29,7 +30,7 @@ the collection rooted at
 | Theorem 1: ASTRAL solves MQSST; `O(n²x²k)`, and `O(n⁴k³)` in default mode | Proved, the running times as counts of operations; under the hypothesis that some binary tree draws from `X` (E5) |
 | Theorem 2: statistical consistency, exact and in default mode | Proved, for binary species trees (E6) |
 | Supplement, Section 1: Lemma 1, `F(a, b, c)`, `C(A)`, `QI`, `W(N)`, Theorem 1 and Corollary 1 | Proved; the descriptions of "mapped" and of `QI` refuted (E4, E9) |
-| Section 2: "This optimization problem is NP-hard" | In part: the reduction from Cyclic Ordering is proved; the NP-hardness of Cyclic Ordering and the polynomial-time computability of the reduction are not formalized (below) |
+| Section 2: "This optimization problem is NP-hard" | Proved for the decision version of the exact problem, with polynomial time on multi-tape Turing machines (below) |
 | Sections 3 and 4: experiments | Not mathematical claims |
 
 ## Main results
@@ -49,6 +50,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Section 2, the recursion | [`Astral.astralValue_eq_sup_nodeCount`](Astral/Approach/Recursion.lean#L655) | `C(A)` is the largest total support of a rooted binary tree on `A` with clusters in `X*`. |
 | Section 2, the final score | [`Astral.final_score`](Astral/Approach/Recursion.lean#L730) | `C(S)` is twice the score of the tree that backtracking produces. |
 | Supplement, the weights | [`Astral.supp_W`](Astral/Approach/Weights.lean#L749) | `W(N) = Σ_g Σ_{M ∈ Tri(g)} QI(N, M)` for binary gene trees. |
+| Section 2, NP-hardness | [`Astral.mqsst_npHard`](Astral/Approach/NPHard.lean#L375) | The decision version of MQSST with all bipartitions, with instances encoded in binary, is NP-hard. |
 | Section 2, the median tree | [`Astral.median_iff`](Astral/Approach/Median.lean#L55), [`Astral.median_consistent`](Astral/Approach/Median.lean#L103) | MQSST is a median tree problem, and the median tree is consistent. |
 
 The Challenge also compares [`AstralChallenge.exists_isMSCSample`](palomar/Astral/Challenge.lean#L418) (independent gene trees under the
@@ -59,18 +61,30 @@ known values.
 
 ## The NP-hardness of MQSST
 
-The paper cites the NP-hardness of the problem (E1), whose proof is Lafond and Scornavacca's
-(Theoretical Computer Science 2019, Theorem 1): a reduction from Cyclic Ordering to Weighted
-Quartet Consensus, which is MQSST with all bipartitions. Its correctness is proved for the paper's
-score: an instance of Cyclic Ordering is satisfiable exactly when some binary tree reaches the
-threshold against the reduction's gene trees, whose outer trees `W` and `Z` are here rooted
-caterpillars ([`Astral.cyclicOrdering_iff`](Astral/Approach/Hardness.lean#L62), from
-[`External.LafondScornavacca2019.reduction`](Astral/External/LafondScornavacca2019/Reduction.lean#L200)). The proof bounds the score of every tree directly,
-without their lemma that optimal trees are augmented caterpillars (the report, Section 11).
+The paper cites the NP-hardness of the problem (E1). Its proof is Lafond and Scornavacca's
+(Theoretical Computer Science 2019, Theorem 1): a polynomial-time reduction from Cyclic Ordering to
+the decision version of MQSST with all bipartitions, which they call Weighted Quartet Consensus.
 
-Not formalized: the NP-hardness of Cyclic Ordering (Galil and Megiddo 1977), and a framework of
-polynomial-time reductions in which the reduction's map is computable in polynomial time, which no
-Lean library on this project's versions of Lean and Mathlib provides.
+```lean
+theorem Astral.mqsst_npHard : Cslib.Complexity.NPHard Astral.encMQSST Astral.mqsst
+```
+
+- The problem, [`Astral.mqsst`](Astral/Approach/NPHard.lean#L54): an instance is the number of species, the gene trees, each the list
+  of the sides of its splits, and a threshold, encoded in binary ([`Astral.encMQSST`](Astral/Approach/NPHard.lean#L38)); it belongs to
+  the problem when the gene trees are unrooted trees on the species and some binary tree has score
+  at least the threshold.
+- The reduction's correctness, for the paper's score ([`Astral.cyclicOrdering_iff`](Astral/Approach/Hardness.lean#L62), from
+  [`External.LafondScornavacca2019.reduction`](Astral/External/LafondScornavacca2019/Reduction.lean#L200)), with the outer trees `W` and `Z` rooted
+  caterpillars. The proof bounds the score of every tree directly, without their lemma that
+  optimal trees are augmented caterpillars (the report, Section 11).
+- The construction, computed on lists and proved to run in polynomial time
+  ([`External.LafondScornavacca2019.computableInPolyTime_toInstance`](Astral/External/LafondScornavacca2019/PolyTime.lean#L245)), with the source's threshold
+  in closed form ([`External.LafondScornavacca2019.bCount_eq`](Astral/External/LafondScornavacca2019/Threshold.lean#L92)).
+- The NP-completeness of Cyclic Ordering (Galil and Megiddo 1977,
+  [`External.GalilMegiddo1977.cyclicOrdering_npComplete`](Astral/External/GalilMegiddo1977/NPComplete.lean#L22)), from the package
+  [lean4-complexity](https://github.com/vltanh/lean4-complexity), which proves it by their
+  arguments on the polynomial-time computation, NP and Cook–Levin theorem of the
+  [CSLib frontier library](https://github.com/cslib-community/cslib-frontier).
 
 ## What the audit found
 
@@ -110,6 +124,8 @@ leaves implicit ([REPORT.md](docs/Astral/REPORT.md), Section 7).
 | [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) | Trees as split families and hierarchies, quartet trees, the multispecies coalescent, ASTRAL's recursion and backtracking |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) | The hub's library of species tree estimation |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011) | Allman, Degnan, Rhodes 2011: the four-taxon gene tree probabilities and the marginalization of the coalescent |
+| [lean4-complexity](https://github.com/vltanh/lean4-complexity) | Galil, Megiddo 1977: Cyclic Ordering is NP-complete |
+| [CSLib frontier library](https://github.com/cslib-community/cslib-frontier) (through lean4-complexity) | Polynomial time on multi-tape Turing machines, NP, polynomial-time reductions |
 
 ## Palomar
 
@@ -132,13 +148,13 @@ python3 scripts/route_check.py check docs/Astral/paper_routes.tsv --accept docs/
 
 Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 [`lake-manifest.json`](lake-manifest.json)). The audit reads every module of the required
-libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree Allman2011`).
+libraries: build them first (`lake build Phylogenetics PhyloSpeciesTree Allman2011 Complexity`).
 
 ## Layout
 
 | Path | Holds |
 | --- | --- |
-| [`Astral/Approach/`](Astral/Approach) | The paper's results: MQSST, the tripartitions and Lemma 1, the weights, the recursion, Theorem 1 and the running times, the coalescent, Theorem 2, the median tree, the counterexamples |
+| [`Astral/Approach/`](Astral/Approach) | The paper's results: MQSST, the tripartitions and Lemma 1, the weights, the recursion, Theorem 1 and the running times, the coalescent, Theorem 2, the median tree, the counterexamples, the NP-hardness |
 | [`Astral/External/`](Astral/External) | The results the paper takes from other works, proved ([README](Astral/External/README.md)) |
 | [`Astral/Basic/`](Astral/Basic) | General lemmas on finite sets ([README](Astral/Basic/README.md)) |
 | [`Astral/Defs.lean`](Astral/Defs.lean), [`Astral/Bridge.lean`](Astral/Bridge.lean) | The Challenge's definitions in Mathlib's vocabulary, and their agreement with the library's |

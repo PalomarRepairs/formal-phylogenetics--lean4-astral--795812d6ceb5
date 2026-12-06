@@ -10,18 +10,20 @@ supplement's are prefixed "Supplement".
 Status of the formalization:
 
 - Every mathematical claim of Section 2 ("Approach") and of the supplement's Section 1 ("ASTRAL
-  Details") is stated and proved, except the NP-hardness of the problem, of which the reduction is
-  proved and the rest is not formalized (Section 9): Lemma 1, the
-  count `F(a, b, c)` of the quartet trees at a node, what the recursion computes, the final score,
-  the weight formula `W(N) = Σ_g Σ_M QI(N, M)`, Theorem 1 with its running times (as counts of
-  operations), the supplement's Theorem 1 and Corollary 1, Theorem 2 in the exact version and in
-  default mode, and the remarks on the median tree and on the bipartitions of the default mode.
+  Details") is stated and proved: Lemma 1, the count `F(a, b, c)` of the quartet trees at a node,
+  what the recursion computes, the final score, the weight formula `W(N) = Σ_g Σ_M QI(N, M)`,
+  Theorem 1 with its running times (as counts of operations), the supplement's Theorem 1 and
+  Corollary 1, Theorem 2 in the exact version and in default mode, the remarks on the median tree
+  and on the bipartitions of the default mode, and the NP-hardness of the problem, which the paper
+  cites, for its decision version with polynomial time on multi-tape Turing machines.
 - The results that the proofs take from other works are proved (Section 2): Degnan's absence of
   anomalous unrooted gene trees on four taxa, from the four-taxon probabilities of Allman, Degnan
   and Rhodes 2011, and the marginalization of the multispecies coalescent (their Lemma 5), from the
-  formalization of that paper, lean4-allman2011. So is the correctness of Lafond and Scornavacca's
-  reduction from Cyclic Ordering, the core of the NP-hardness of the problem.
-- Nothing is assumed. `lake build` succeeds with no `sorry` outside the Challenge's statements, no
+  formalization of that paper, lean4-allman2011. So are the results behind the NP-hardness of the
+  problem: Lafond and Scornavacca's reduction from Cyclic Ordering, its computation in polynomial
+  time, and the NP-completeness of Cyclic Ordering (Galil and Megiddo 1977), from the package
+  lean4-complexity.
+- `lake build` succeeds with no `sorry` outside the Challenge's statements, no
   `axiom` and no `native_decide`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library,
   and of the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
 - The main results are restated in Mathlib's vocabulary in [`palomar/Astral/Challenge.lean`](../../palomar/Astral/Challenge.lean) and proved
@@ -46,7 +48,7 @@ Status of the formalization:
 | Gaps | E7: Theorem 2's sketch asserts the unique maximum without the step that gives it. E12: the running-time analysis leaves out a term and assumes constant-time lookups. |
 | Missing hypotheses | E2: the weight formula needs binary gene trees. E5: Theorem 1 needs a binary tree that draws its bipartitions from `X`. E6: Theorem 2 needs a binary species tree. E12: the running time needs at least one gene tree. |
 | Redundant hypotheses | Lemma 1, the count `F(a, b, c)` and the formulas for `QI` and `W(N)` hold more generally than stated (Section 5). |
-| Use of cited results | E1: the cited work does not prove the NP-hardness of the problem, which was open until 2017. Degnan 2013 is applied correctly, through a marginalization the paper leaves implicit. |
+| Use of cited results | E1: the cited work does not prove the NP-hardness of the problem, which was open until 2017; it is proved here by Lafond and Scornavacca's reduction. Degnan 2013 is applied correctly, through a marginalization the paper leaves implicit. |
 | Typos | E11: the displayed recursions omit `A - A' ∈ X*`. E13: names of nodes and sets, a subscript, and two references. |
 
 ## 2. Results from prior work and how the paper uses them
@@ -59,6 +61,8 @@ Status of the formalization:
 | Marginalization: the gene trees restricted to a set of taxa follow the multispecies coalescent on the restricted species tree | Proof of Theorem 2, implicitly: Degnan's statement is applied to each set of four species | E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62 (2011) 833-862, Lemma 5 | [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) | The source's argument, in lean4-allman2011 ([`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Identifiability/Lemma5.lean#L56)) |
 | A linear ordering satisfies a triple `(a, b, c)` of distinct elements if and only if exactly two of `a < b`, `b < c`, `c < a` hold in it | The reduction below | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Lemma 1 | [`External.LafondScornavacca2019.isCyclic_iff`](../../Astral/External/LafondScornavacca2019/Construction.lean#L38) | The source's case check |
 | The reduction from Cyclic Ordering: an instance with `m` triples on `n` elements is satisfiable exactly when some binary tree shares at least `K_wz + K_out + 4m\|W\|\|Z\|` quartet trees, with multiplicity, with the six augmented caterpillars of each triple | Section 2, the NP-hardness of the problem, which the paper cites from Jiang et al. 2001 (E1); stated for the paper's score in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62) | Lafond, Scornavacca 2019, the correctness of the reduction in the proof of Theorem 1 | [`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200) | The source's construction and counts, with rooted caterpillars of `N > 6mn⁴` leaves for `W` and `Z`. For the converse, in place of the source's Lemma 3 (every optimal tree is a `(W, Z)`-augmented caterpillar), the relation `wx\|yz` of any tree is a strict partial order, whose linear extensions, one for each pair of leaves `w`, `z`, play the role of the source's ordering (Section 11) |
+| The construction of the reduction "can be carried out in polynomial time" | The NP-hardness of the problem, through the reduction | Lafond, Scornavacca 2019, proof of Theorem 1 | [`External.LafondScornavacca2019.computableInPolyTime_toInstance`](../../Astral/External/LafondScornavacca2019/PolyTime.lean#L245) | The construction computed on lists of natural numbers, with the elements renamed below `3m` and the source's threshold, defined through the count `\|B(T)\|`, in closed form ([`External.LafondScornavacca2019.bCount_eq`](../../Astral/External/LafondScornavacca2019/Threshold.lean#L92)), certified with the polynomial-time combinators of the CSLib frontier library; the source gives no argument |
+| Cyclic Ordering is NP-complete | The NP-hardness of the problem: Lafond and Scornavacca reduce from it | Z. Galil, N. Megiddo, Theor. Comput. Sci. 5 (1977) 179-182 | [`External.GalilMegiddo1977.cyclicOrdering_npComplete`](../../Astral/External/GalilMegiddo1977/NPComplete.lean#L22) | The source's arguments (Lemma 1, Corollary 2, Theorem 3), in the package [lean4-complexity](https://github.com/vltanh/lean4-complexity); the source's unargued assumption that the clauses have three literals on distinct variables in increasing order is met by reducing from 3-SAT with three distinct variables per clause, NP-complete in the CSLib frontier library, and sorting each clause |
 
 ### Standard facts used without citation
 
@@ -103,9 +107,10 @@ open since it was posed in 2008", and prove it NP-hard by a reduction from Cycli
 for binary input trees.
 
 The claim is true, but the cited work does not prove it; the first proof is Lafond and
-Scornavacca's. Their reduction is proved, for the paper's score, in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62);
-the NP-hardness of Cyclic Ordering and the polynomial-time computability of the reduction, which
-turn it into the claim, are not formalized (Section 9).
+Scornavacca's. It is proved here by their reduction, for the decision version of the exact problem
+([`Astral.mqsst_npHard`](../../Astral/Approach/NPHard.lean#L375)): the reduction's correctness for the paper's score
+([`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62)), its computation in polynomial time, and the NP-completeness of Cyclic
+Ordering (Section 2).
 
 ### E2. Section 2, the input of MQSST: "set `T` of unrooted gene trees"
 
@@ -296,6 +301,14 @@ of each step and proves the bounds for `k ≥ 1` ([`Astral.supp_theorem1`](../..
 - The median tree problem (Section 2) is read over binary trees (E8), with the distance from a tree to
   a gene tree the number of quartet trees of the gene tree that the tree violates
   ([`Astral.medianDistance`](../../Astral/Approach/Median.lean#L38)).
+- The NP-hardness of MQSST is that of its decision version with all bipartitions ([`Astral.mqsst`](../../Astral/Approach/NPHard.lean#L54)).
+  An instance is data: the number `s` of species `0, …, s - 1`, the gene trees, each the list of the
+  sides of its splits, each side the list of its species, and a threshold, encoded in binary
+  ([`Astral.encMQSST`](../../Astral/Approach/NPHard.lean#L38)). It belongs to the problem when the gene trees are unrooted trees on the species
+  and some binary tree on them has score at least the threshold. Polynomial time, NP and
+  NP-hardness are those of the CSLib frontier library: multi-tape Turing machines with a binary
+  alphabet and finitely many states, verifiers with certificates of polynomial length, and
+  polynomial-time many-one reductions from every problem of NP, with any encoding.
 - The Challenge restates the definitions in Mathlib's vocabulary ([`Astral/Defs.lean`](../../Astral/Defs.lean), copied into the
   Challenge), and [`Astral/Bridge.lean`](../../Astral/Bridge.lean) proves that each agrees with the library's.
 
@@ -334,6 +347,7 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
 | MQSST over all trees | [`Astral.mqsst_not_optimal_of_nonbinary`](../../Astral/Approach/Nonbinary.lean#L106) | – |
+| NP-hard | [`Astral.mqsst_npHard`](../../Astral/Approach/NPHard.lean#L375) | [`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200), [`External.LafondScornavacca2019.computableInPolyTime_toInstance`](../../Astral/External/LafondScornavacca2019/PolyTime.lean#L245), [`External.GalilMegiddo1977.cyclicOrdering_npComplete`](../../Astral/External/GalilMegiddo1977/NPComplete.lean#L22) |
 | Two nodes | [`Astral.two_nodes`](../../Astral/Approach/Tripartitions.lean#L588) | – |
 | Node count | [`Astral.node_count`](../../Astral/Approach/Tripartitions.lean#L456) | – |
 | Supp. Lemma 1 | [`Astral.lemma1`](../../Astral/Approach/Tripartitions.lean#L167) | – |
@@ -370,11 +384,6 @@ from the text, since the paper has no TeX source), except the differences record
 
 ## 9. Not formalized
 
-- The NP-hardness of MQSST (Section 2, E1), in part. The reduction of Lafond and Scornavacca from
-  Cyclic Ordering is proved correct ([`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L62)). Not formalized: the NP-hardness
-  of Cyclic Ordering (Galil and Megiddo 1977), and a framework of polynomial-time reductions in which
-  the reduction's map is computable in polynomial time, which no Lean library on this project's
-  versions of Lean and Mathlib provides.
 - The experiments and their discussion (Sections 3 and 4, and the supplement's Sections 2 and 3), the
   heuristics for enlarging `X`, and the supplement's remark after Corollary 1 that the running time
   "is better expressed as a function of the number of distinct tripartitions", which states no
@@ -581,9 +590,13 @@ Neither builds on the paper, nor the paper on them; neither solves MQSST exactly
 
 ### The formalization
 
-- The NP-hardness of MQSST (Section 9): the NP-hardness of Cyclic Ordering, by Galil and Megiddo's
-  reduction from 3-SAT, and a framework of polynomial-time reductions, in which the map of
-  Lafond and Scornavacca's reduction is computable in polynomial time.
+- MQSST in NP. The paper does not claim it, and it is not formalized: a verifier would check that
+  the gene trees are unrooted trees on the species, which takes polynomial time but is not proved
+  so in Lean, and compute the score of a binary tree given as the certificate.
+- The NP-hardness of MQSST is not among the Challenge's theorems: its definitions of polynomial
+  time and NP are those of the CSLib frontier library, which a Challenge may not import. They can be
+  restated in the vocabulary of Mathlib and CSLib, as the package lean4-complexity does for its
+  Palomar entry.
 - [`Astral/Basic/`](../../Astral/Basic) holds two lemmas on finite sets and binomial coefficients, candidates for Mathlib.
 - The tripartitions of a binary tree, Lemma 1, the count `F(a, b, c)`, `QI`, the weight formula and
   the correspondence between the nodes of rooted and unrooted trees serve every paper of the ASTRAL

@@ -41,7 +41,8 @@ from pathlib import Path
 # The Markdown documents to process.
 DOCS = ['README.md', 'docs/Astral/REPORT.md', 'docs/Astral/CREDITS.md',
         'Astral/Basic/README.md', 'Astral/External/README.md',
-        'Astral/External/Degnan2013/README.md']
+        'Astral/External/Degnan2013/README.md', 'Astral/External/LafondScornavacca2019/README.md',
+        'Astral/External/GalilMegiddo1977/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = ['Astral', 'AstralChallenge']
@@ -88,6 +89,7 @@ LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
     'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
+    'Complexity': 'https://github.com/vltanh/lean4-complexity/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

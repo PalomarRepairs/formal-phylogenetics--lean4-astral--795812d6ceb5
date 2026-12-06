@@ -20,10 +20,11 @@ project:
     score, the formula for the weights of tripartitions from the gene trees, and the remarks on the
     median tree. MQSST is read over binary trees, as the paper's algorithm does: over all trees
     Theorem 1 fails, and a counterexample is proved. The cited results that the proofs use are
-    proved, from the formalization of Allman, Degnan and Rhodes 2011. Of the NP-hardness of MQSST,
-    which the paper cites, the reduction of Lafond and Scornavacca 2019 from Cyclic Ordering is
-    proved correct for the paper's score; the NP-hardness of Cyclic Ordering and the polynomial-time
-    computability of the reduction are not formalized.
+    proved, from the formalization of Allman, Degnan and Rhodes 2011. The NP-hardness of MQSST,
+    which the paper cites, is proved for its decision version with all bipartitions, with polynomial
+    time on multi-tape Turing machines: by the polynomial-time reduction of Lafond and Scornavacca
+    2019 from Cyclic Ordering, which Galil and Megiddo 1977 proved NP-complete (formalized in the
+    package lean4-complexity, on the CSLib frontier library).
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -64,6 +65,22 @@ sources:
     location: "J. Math. Biol. 62 (2011) 833-862, https://doi.org/10.1007/s00285-010-0355-7"
     relationship: "background"
     note: "Lemma 5, the marginalization of the multispecies coalescent, which the proof of Theorem 2 uses without citing it, and the four-taxon probabilities. Stated in Astral/External/Allman2011 and proved by the theorems of lean4-allman2011."
+  - title: "On the Weighted Quartet Consensus problem"
+    authors:
+      - "Manuel Lafond"
+      - "Celine Scornavacca"
+    type: "article"
+    location: "Theoretical Computer Science 769 (2019) 1-17, https://doi.org/10.1016/j.tcs.2018.10.005"
+    relationship: "background"
+    note: "Theorem 1, the NP-hardness of the problem, which the paper cites from another work: its reduction from Cyclic Ordering, its Lemma 1, and the claim that the construction runs in polynomial time. Stated and proved in Astral/External/LafondScornavacca2019, with rooted caterpillars for the outer trees and without its Lemma 3."
+  - title: "Cyclic ordering is NP-complete"
+    authors:
+      - "Zvi Galil"
+      - "Nimrod Megiddo"
+    type: "article"
+    location: "Theoretical Computer Science 5 (1977) 179-182, https://doi.org/10.1016/0304-3975(77)90005-6"
+    relationship: "background"
+    note: "The NP-completeness of Cyclic Ordering, from which Lafond and Scornavacca reduce. Stated in Astral/External/GalilMegiddo1977 and proved by the package lean4-complexity, by the source's arguments."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -72,15 +89,20 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
     relationship: "dependency"
     note: "The formalization of Allman, Degnan and Rhodes 2011, which proves the cited results used here."
+  - id: "https://github.com/vltanh/lean4-complexity"
+    relationship: "dependency"
+    note: "The NP-completeness of Cyclic Ordering (Galil and Megiddo 1977), from which the NP-hardness of MQSST follows by Lafond and Scornavacca's reduction."
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "dependency"
+    note: "Through lean4-complexity: polynomial-time computation on multi-tape Turing machines, NP, polynomial-time reductions and the NP-completeness of 3-SAT; the polynomial-time combinators certify Lafond and Scornavacca's construction."
 
 status:
   scope: >-
     Every mathematical claim of Section 2 and of the supplement's Section 1 is formalized and
-    proved by the paper's arguments, except the NP-hardness of MQSST, which the paper cites from
-    Jiang, Kearney and Li 2001, which do not prove it. Its proof is the reduction of Lafond and
-    Scornavacca 2019 from Cyclic Ordering, whose correctness is proved for the paper's score; the
-    NP-hardness of Cyclic Ordering and a framework of polynomial-time reductions are not
-    formalized. MQSST and the median tree are read over binary trees; Theorem 1 assumes
+    proved by the paper's arguments. The NP-hardness of MQSST, which the paper cites from Jiang,
+    Kearney and Li 2001, who do not prove it, is proved for the decision version of the exact
+    problem by the polynomial-time reduction of Lafond and Scornavacca 2019 from Cyclic Ordering,
+    NP-complete by Galil and Megiddo 1977. MQSST and the median tree are read over binary trees; Theorem 1 assumes
     that some binary tree draws its bipartitions from X, and Theorem 2 a binary species tree. Running times are
     counts of the operations that the supplement charges, with no machine model. The experiments
     are not formalized.
@@ -93,12 +115,12 @@ automation:
     - method: "agent"
       models: ["claude-opus-5-5"]
       framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
-      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 6 sub-agents (at most 2 at once) that reviewed the statements and the proofs, searched the literature and checked the report, without building."
+      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and 8 sub-agents (at most 2 at once) that reviewed the statements and the proofs, searched the literature and checked the report, without building."
       cost:
-        wall_time: "2.9 hours elapsed (2026-12-05 14:42 to 17:35 UTC-6) to the audited formalization; 1.6 hours of sub-agent working time; tokens: 1.3 M output, 2.9 M input, 272 M cache reads"
+        wall_time: "2.9 hours elapsed (2026-12-05 14:42 to 17:35 UTC-6) to the audited formalization, and 5.0 hours more (17:45 to 22:45 UTC-6) for the NP-hardness and the package lean4-complexity; 1.7 hours of sub-agent working time; tokens: 2.0 M output, 4.5 M input, 460 M cache reads"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
-      prompting_notes: "One prompt invoking the skill to formalize the paper, after questions on the ASTRAL family and its scope; four decisions of the maintainer on the reading of the paper (MQSST over binary trees, the supplement's descriptions as errors, the NP-hardness to be formalized by a reduction, running times as counts of operations)."
+      prompting_notes: "One prompt invoking the skill to formalize the paper, after questions on the ASTRAL family and its scope; four decisions of the maintainer on the reading of the paper (MQSST over binary trees, the supplement's descriptions as errors, the NP-hardness to be formalized by a reduction, running times as counts of operations); then the maintainer's decisions to formalize the NP-hardness in full, with its general part in a package of its own."
   spend_usd: "not tracked"
   notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. An agent other than their writer reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/Astral/CREDITS.md."
 
@@ -119,6 +141,11 @@ fidelity:
     that the probability that ASTRAL returns the unrooted species tree tends to one. Hypotheses that
     the proofs do not need are dropped in the library (Section 5): Lemma 1 and the count of quartet
     trees at a node hold for any tree, and the formulas for QI and W(N) for any three disjoint sets.
+    The NP-hardness (Sections 2 and 6): it is that of the decision version of MQSST with all
+    bipartitions, on instances encoded in binary; in Lafond and Scornavacca's reduction the outer
+    trees W and Z are rooted caterpillars on N > 6mn^4 leaves, where the source allows any topology
+    and (nm)^100 leaves, its converse is proved without the source's Lemma 3, and its threshold is
+    computed through a closed form of the count |B(T)| that the source leaves as a count.
 
 review:
   status: "agent-reviewed"
@@ -127,6 +154,8 @@ review:
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the formal proofs against the paper's arguments, and the hidden assumptions of the statements"
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the findings of the audit against the paper's text"
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent and its helper, 2026-12-05: the report's account of the literature against the sources"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: Lafond and Scornavacca's reduction against their published paper"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-05: the statements of the NP-hardness (the decision problem, the construction's threshold, the definitions of polynomial time and NP) against the sources"
   notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
 
 alignment:
