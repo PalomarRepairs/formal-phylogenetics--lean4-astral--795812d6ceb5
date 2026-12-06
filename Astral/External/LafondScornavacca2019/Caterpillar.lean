@@ -37,16 +37,19 @@ the clusters of the leaves of rank at most that of some leaf, and the singletons
 def catClusters (A : Finset α) (r : α → ℕ) : Finset (Finset α) :=
   A.image (fun a => A.filter fun b => r b ≤ r a) ∪ A.image singleton
 
+omit [Fintype α] in
 theorem mem_catClusters {A : Finset α} {r : α → ℕ} {D : Finset α} :
     D ∈ catClusters A r ↔ (∃ a ∈ A, A.filter (fun b => r b ≤ r a) = D) ∨ ∃ a ∈ A, {a} = D := by
   simp only [catClusters, mem_union, mem_image]
 
+omit [Fintype α] in
 theorem subset_of_mem_catClusters {A : Finset α} {r : α → ℕ} {D : Finset α}
     (hD : D ∈ catClusters A r) : D ⊆ A := by
   rcases mem_catClusters.1 hD with ⟨a, -, rfl⟩ | ⟨a, ha, rfl⟩
   · exact filter_subset _ _
   · exact singleton_subset_iff.2 ha
 
+omit [Fintype α] in
 /-- The rooted caterpillar depends only on the ranks of its leaves. -/
 theorem catClusters_congr {A : Finset α} {r r' : α → ℕ} (h : ∀ a ∈ A, r a = r' a) :
     catClusters A r = catClusters A r' := by
@@ -72,14 +75,14 @@ theorem isBinaryClusterTree_catClusters {A : Finset α} (hA : A.Nonempty) {r : �
           rw [mem_catClusters, mem_singleton]
           constructor
           · rintro (⟨b, hb, rfl⟩ | ⟨b, hb, rfl⟩) <;> rw [mem_singleton.1 hb]
-            · rw [filter_singleton, if_pos le_rfl]
+            · rw [filter_singleton, ite_eq_left le_rfl]
           · rintro rfl
             exact Or.inr ⟨a, mem_singleton_self a, rfl⟩
         rw [this]
         exact .leaf a
       · set A' := A.erase a with hA'def
         have hA'ne : A'.Nonempty := by
-          rw [nonempty_iff_ne_empty]
+          rw [← ne_empty_iff_nonempty]
           intro h
           rcases (erase_eq_empty_iff A a).1 h with h | h
           · exact hA.ne_empty h
@@ -158,6 +161,7 @@ theorem displays_unroot_iff {H : Finset (Finset X)} {s : QuartetTree X} :
     rw [univ_inter, s.card_taxa] at h
     omega
 
+omit [Fintype X] in
 /-- A set meets four distinct taxa `a, b, c, d` in `{a, b}` exactly when it holds `a`, `b` and
 neither `c` nor `d`. -/
 theorem inter_four_eq_pair_iff {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4)
@@ -187,6 +191,7 @@ theorem inter_four_eq_pair_iff {a b c d : X} (h : ({a, b, c, d} : Finset X).card
       · exact ⟨ha, Or.inl rfl⟩
       · exact ⟨hb, Or.inr (Or.inl rfl)⟩
 
+omit [Fintype X] in
 /-- A cluster displays the quartet tree `ab|cd` exactly when it holds one cherry and not the
 other. -/
 theorem inter_mem_quartetTree_iff {a b c d : X} (h : ({a, b, c, d} : Finset X).card = 4)

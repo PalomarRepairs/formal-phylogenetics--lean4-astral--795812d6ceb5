@@ -67,7 +67,7 @@ def Rel (M : Finset (Finset (Leaf n N))) (i j : Fin N) (x y : Fin n) : Prop :=
   ∃ h : x ≠ y, Displays M (wzq i j x y h)
 
 /-- An augmented caterpillar displays `wx|yz` exactly when `x` comes before `y`. -/
-theorem rel_tree_iff {pos : Fin n → ℕ} (hpos : Function.Injective pos) (i j : Fin N) (x y : Fin n) :
+theorem rel_tree_iff (pos : Fin n → ℕ) (i j : Fin N) (x y : Fin n) :
     Rel (tree pos) i j x y ↔ pos x < pos y := by
   constructor
   · rintro ⟨h, hd⟩
@@ -189,8 +189,7 @@ theorem card_R_le (M : Finset (Finset (Leaf n N))) {T : Finset (Finset (Leaf n N
 /-- The quartet trees with one leaf of `W` and one of `Z` that a tree `M` and an augmented
 caterpillar both display: for each leaf `i` of `W` and `j` of `Z`, the pairs `x, y` of elements
 with `x` before `y` in the caterpillar and `wx|yz` displayed by `M`. -/
-theorem card_WZ_eq (M : Finset (Finset (Leaf n N))) {pos : Fin n → ℕ}
-    (hpos : Function.Injective pos) :
+theorem card_WZ_eq (M : Finset (Finset (Leaf n N))) (pos : Fin n → ℕ) :
     #(univ.filter fun s => (Displays M s ∧ Displays (tree pos) s) ∧ IsWZ s) =
       ∑ i, ∑ j, #(univ.filter fun p : Fin n × Fin n => pos p.1 < pos p.2 ∧ Rel M i j p.1 p.2) := by
   have hne : ∀ {x y : Fin n}, pos x < pos y → x ≠ y := fun hlt e => by
@@ -223,14 +222,14 @@ theorem card_WZ_eq (M : Finset (Finset (Leaf n N))) {pos : Fin n → ℕ}
 
 theorem fwd_lt_iff_of_ne {u v x y : Fin n} (hxu : x ≠ u) (hxv : x ≠ v) (hyu : y ≠ u) (hyv : y ≠ v) :
     fwd u v x < fwd u v y ↔ x < y := by
-  simp only [fwd, hxu, hxv, hyu, hyv, if_false, Fin.lt_def]
+  simp only [fwd, hxu, hxv, hyu, hyv, ite_false, Fin.lt_def]
   omega
 
 theorem bwd_lt_iff_of_ne {u v x y : Fin n} (hxu : x ≠ u) (hxv : x ≠ v) (hyu : y ≠ u) (hyv : y ≠ v) :
     bwd u v x < bwd u v y ↔ y < x := by
   have hx := x.isLt
   have hy := y.isLt
-  simp only [bwd, hxu, hxv, hyu, hyv, if_false, Fin.lt_def]
+  simp only [bwd, hxu, hxv, hyu, hyv, ite_false, Fin.lt_def]
   omega
 
 /-- In the two caterpillars of the pair `u < v`, the pair `u, v` is in order in both, the pair
@@ -255,7 +254,7 @@ theorem fwd_add_bwd (R : Fin n → Fin n → Prop) {u v : Fin n} (huv : u ≠ v)
       2 * (if R u v then 1 else 0) := by
   have hu : ∑ p : Fin n × Fin n, (if p = (u, v) then (if R u v then 2 else 0) else 0) =
       2 * (if R u v then 1 else 0) := by
-    rw [sum_ite_eq' univ (u, v), if_pos (mem_univ _)]
+    rw [sum_ite_eq' univ (u, v), ite_eq_left (mem_univ _)]
     split_ifs <;> rfl
   rw [card_filter, card_filter, card_filter, ← hu, ← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun p _ => ?_

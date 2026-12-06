@@ -67,14 +67,14 @@ def bwd (u v : Fin n) (x : Fin n) : ℕ :=
 theorem fwd_injective (u v : Fin n) : Function.Injective (fwd u v) := by
   intro x y h
   unfold fwd at h
-  split_ifs at h <;> subst_vars <;> first | rfl | omega | exact Fin.ext (by omega)
+  split_ifs at h <;> subst_vars <;> first | rfl | omega
 
 theorem bwd_injective (u v : Fin n) : Function.Injective (bwd u v) := by
   intro x y h
   have hx := x.isLt
   have hy := y.isLt
   unfold bwd at h
-  split_ifs at h <;> subst_vars <;> first | rfl | omega | exact Fin.ext (by omega)
+  split_ifs at h <;> subst_vars <;> first | rfl | omega
 
 /-- The positions of the elements in the gene tree with index `g = (k, r, d)`: for the pair `r` of
 the triple `C k`, the caterpillar with the other elements increasing (`d = true`) or decreasing. -/
@@ -98,8 +98,7 @@ theorem pairOf_ne {t : Fin n × Fin n × Fin n} (ht : t.1 ≠ t.2.1 ∧ t.2.1 �
   · exact ht.2.1
   · exact ht.2.2
 
-theorem genePos_injective {m : ℕ} {C : Fin m → Fin n × Fin n × Fin n} (hC : Distinct C)
-    (g : Fin m × Fin 3 × Bool) : Function.Injective (genePos C g) := by
+theorem genePos_injective {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (g : Fin m × Fin 3 × Bool) : Function.Injective (genePos C g) := by
   unfold genePos
   split_ifs
   · exact fwd_injective _ _
@@ -122,13 +121,13 @@ abbrev IsWZ (s : QuartetTree (Leaf n N)) : Prop := #(s.taxa ∩ wSet) = 1 ∧ #(
 abbrev IsR (s : QuartetTree (Leaf n N)) : Prop := #(s.taxa ∩ wSet) + #(s.taxa ∩ zSet) ≤ 1
 
 /-- Every quartet tree is of one of the three kinds, and of one only. -/
-theorem card_filter_eq_add (P : QuartetTree (Leaf n N) → Prop) :
+theorem card_filter_eq_add (P : QuartetTree (Leaf n N) → Prop) [DecidablePred P] :
     #(univ.filter P) = #(univ.filter fun s => P s ∧ IsB s) + #(univ.filter fun s => P s ∧ IsWZ s) +
       #(univ.filter fun s => P s ∧ IsR s) := by
   rw [card_filter, card_filter, card_filter, card_filter, ← sum_add_distrib, ← sum_add_distrib]
   refine sum_congr rfl fun s _ => ?_
   by_cases hP : P s
-  · simp only [hP, true_and, if_true, IsB, IsWZ, IsR]
+  · simp only [hP, true_and, ite_true, IsB, IsWZ, IsR]
     split_ifs <;> omega
   · simp [hP]
 
