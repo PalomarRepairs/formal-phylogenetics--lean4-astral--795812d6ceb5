@@ -4,6 +4,7 @@ public import Astral.External.LafondScornavacca2019.Caterpillar
 public import Complexity.CyclicOrdering.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Tactic.FinCases
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # The instance of Lafond and Scornavacca's reduction
@@ -86,6 +87,16 @@ def genePos {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (g : Fin m × Fin 
 def geneTree {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (g : Fin m × Fin 3 × Bool) :
     Finset (Finset (Leaf n N)) :=
   tree (genePos C g)
+
+/-- The indices of the gene trees, numbered: `(k, r, d)` is `6k + 2r + d`. -/
+def geneIndex (m : ℕ) : Fin m × Fin 3 × Bool ≃ Fin (m * 6) :=
+  (Equiv.prodCongr (Equiv.refl _)
+    ((Equiv.prodCongr (Equiv.refl _) finTwoEquiv.symm).trans finProdFinEquiv)).trans finProdFinEquiv
+
+/-- The gene trees of the instance, as a list. -/
+def geneTrees {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) :
+    Fin (m * 6) → Finset (Finset (Leaf n N)) :=
+  fun i => geneTree C ((geneIndex m).symm i)
 
 /-- The triples have distinct elements. -/
 def Distinct {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) : Prop :=

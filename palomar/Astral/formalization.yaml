@@ -20,8 +20,10 @@ project:
     score, the formula for the weights of tripartitions from the gene trees, and the remarks on the
     median tree. MQSST is read over binary trees, as the paper's algorithm does: over all trees
     Theorem 1 fails, and a counterexample is proved. The cited results that the proofs use are
-    proved, from the formalization of Allman, Degnan and Rhodes 2011. The NP-hardness of MQSST,
-    which the paper cites, is not formalized.
+    proved, from the formalization of Allman, Degnan and Rhodes 2011. Of the NP-hardness of MQSST,
+    which the paper cites, the reduction of Lafond and Scornavacca 2019 from Cyclic Ordering is
+    proved correct for the paper's score; the NP-hardness of Cyclic Ordering and the polynomial-time
+    computability of the reduction are not formalized.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -75,9 +77,10 @@ status:
   scope: >-
     Every mathematical claim of Section 2 and of the supplement's Section 1 is formalized and
     proved by the paper's arguments, except the NP-hardness of MQSST, which the paper cites from
-    Jiang, Kearney and Li 2001, which do not prove it; its formalization (the reduction of Lafond and Scornavacca 2019 from
-    Cyclic Ordering, the NP-hardness of Cyclic Ordering, and a framework of polynomial-time
-    reductions) is planned. MQSST and the median tree are read over binary trees; Theorem 1 assumes
+    Jiang, Kearney and Li 2001, which do not prove it. Its proof is the reduction of Lafond and
+    Scornavacca 2019 from Cyclic Ordering, whose correctness is proved for the paper's score; the
+    NP-hardness of Cyclic Ordering and a framework of polynomial-time reductions are not
+    formalized. MQSST and the median tree are read over binary trees; Theorem 1 assumes
     that some binary tree draws its bipartitions from X, and Theorem 2 a binary species tree. Running times are
     counts of the operations that the supplement charges, with no machine model. The experiments
     are not formalized.

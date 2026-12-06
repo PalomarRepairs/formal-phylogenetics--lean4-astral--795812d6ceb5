@@ -285,7 +285,9 @@ theorem fwd_add_bwd (R : Fin n → Fin n → Prop) {u v : Fin n} (huv : u ≠ v)
     rw [e]
     simp [hR]
 
-/-- The pairs other than `u, v` related by an asymmetric relation: at most `C(n, 2) - 1`. -/
+/-- The pairs other than `u, v` related by an asymmetric relation: at most `C(n, 2) - 1`. With
+`fwd_add_bwd`, this is the source's Lemma 2 for one leaf of `W` and one of `Z`: a tree displays at
+most half of the out-quartets of a pair of gene trees. -/
 theorem card_asymm_le (R : Fin n → Fin n → Prop) (hasymm : ∀ x y, R x y → ¬ R y x) {u v : Fin n}
     (huv : u ≠ v) :
     #(univ.filter fun p : Fin n × Fin n => R p.1 p.2 ∧ p ≠ (u, v) ∧ p ≠ (v, u)) ≤
@@ -311,7 +313,8 @@ theorem card_asymm_le (R : Fin n → Fin n → Prop) (hasymm : ∀ x y, R x y �
       rw [← e1, ← e2] at this
       exact hasymm _ _ hp.1 this
 
-/-- The pairs other than `u, v` in order in a linear ordering: exactly `C(n, 2) - 1`. -/
+/-- The pairs other than `u, v` in order in a linear ordering: exactly `C(n, 2) - 1`, the second
+part of the source's Lemma 2. -/
 theorem card_lt_eq {pos : Fin n → ℕ} (hpos : Function.Injective pos) {u v : Fin n} (huv : u ≠ v) :
     #(univ.filter fun p : Fin n × Fin n => pos p.1 < pos p.2 ∧ p ≠ (u, v) ∧ p ≠ (v, u)) =
       n.choose 2 - 1 := by

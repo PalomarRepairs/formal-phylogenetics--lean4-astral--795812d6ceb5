@@ -9,9 +9,9 @@ public import Phylogenetics.Tree.Detach
 # The correctness of Lafond and Scornavacca's reduction
 
 M. Lafond, C. Scornavacca, *On the Weighted Quartet Consensus problem*, Theor. Comput. Sci. 769
-(2019) 1–17, Theorem 4: an instance of Cyclic Ordering is satisfiable exactly when some binary tree
-shares at least `K + O + 4m|W||Z|` quartet trees, with multiplicity, with the gene trees of the
-reduction.
+(2019) 1–17, Theorem 1, proof: an instance of Cyclic Ordering is satisfiable exactly when some binary
+tree shares at least `K_wz + K_out + 4m|W||Z|` quartet trees, with multiplicity, with the gene trees
+of the reduction.
 
 ## The argument
 
@@ -176,8 +176,10 @@ theorem sum_WZ_eq {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (M : Finset 
 
 /-! ### The reduction -/
 
-/-- The threshold of the instance: `K + O + 4m|W||Z|` in the source, with `K = 6m·bCount n N`
-quartet trees with two leaves of `W` or of `Z`, and `O = 3m|W||Z|(C(n, 2) - 1)` out-quartets. -/
+/-- The threshold of the instance: `K_wz + K_out + 4m|W||Z|` in the source, with `K_wz = 6m·bCount n N`
+quartet trees with two leaves of `W` or of `Z` (its Remark 1), and
+`K_out = 3m|W||Z|(C(n - 2, 2) + 2(n - 2))` out-quartets (its Lemma 2), which is
+`3m|W||Z|(C(n, 2) - 1)`. -/
 def threshold (n m N : ℕ) : ℕ := 6 * m * bCount n N + N ^ 2 * (m * (3 * (n.choose 2 - 1)) + 4 * m)
 
 theorem card_index (m : ℕ) : Fintype.card (Fin m × Fin 3 × Bool) = 6 * m := by
@@ -185,11 +187,16 @@ theorem card_index (m : ℕ) : Fintype.card (Fin m × Fin 3 × Bool) = 6 * m := 
   ring
 
 /-- **The reduction from Cyclic Ordering** (`lafond2019:thm:np-hard`, Lafond, Scornavacca 2019,
-Theorem 4, proof). For an instance of Cyclic Ordering with the triples `C` of distinct elements, and
+Theorem 1, proof). For an instance of Cyclic Ordering with the triples `C` of distinct elements, and
 outer trees with `N > 6mn⁴` leaves, the instance is satisfiable exactly when some binary tree shares
 at least `threshold n m N` quartet trees, with multiplicity, with the `6m` gene trees.
 
-The argument is the source's, without its Lemma 3 (the module's docstring). -/
+Departure from the source: its construction and its counts, with rooted caterpillars for `W` and
+`Z` and `N > 6mn⁴` for `|W| = |Z| = (nm)¹⁰⁰`. For the converse, the source takes an optimal tree,
+which its Lemma 3 shows to be a `(W, Z)`-augmented caterpillar, and orders the elements along it.
+Here, for any binary tree `M` and any leaves `w`, `z`, the relation `wx|yz` of `M` is a strict
+partial order whose linear extension plays the role of that ordering, and the quartet trees with two
+leaves of `W` or of `Z` are bounded by those of a gene tree: Lemma 3 is not needed. -/
 theorem reduction {m : ℕ} (C : Fin m → Fin n × Fin n × Fin n) (hC : Distinct C)
     (hN : 6 * m * n ^ 4 < N) :
     CyclicOrdering.Satisfiable (List.ofFn C) ↔

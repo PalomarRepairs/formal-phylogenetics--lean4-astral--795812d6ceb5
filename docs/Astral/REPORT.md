@@ -10,7 +10,8 @@ supplement's are prefixed "Supplement".
 Status of the formalization:
 
 - Every mathematical claim of Section 2 ("Approach") and of the supplement's Section 1 ("ASTRAL
-  Details") is stated and proved, except the NP-hardness of the problem (Section 9): Lemma 1, the
+  Details") is stated and proved, except the NP-hardness of the problem, of which the reduction is
+  proved and the rest is not formalized (Section 9): Lemma 1, the
   count `F(a, b, c)` of the quartet trees at a node, what the recursion computes, the final score,
   the weight formula `W(N) = Σ_g Σ_M QI(N, M)`, Theorem 1 with its running times (as counts of
   operations), the supplement's Theorem 1 and Corollary 1, Theorem 2 in the exact version and in
@@ -18,7 +19,8 @@ Status of the formalization:
 - The results that the proofs take from other works are proved (Section 2): Degnan's absence of
   anomalous unrooted gene trees on four taxa, from the four-taxon probabilities of Allman, Degnan
   and Rhodes 2011, and the marginalization of the multispecies coalescent (their Lemma 5), from the
-  formalization of that paper, lean4-allman2011.
+  formalization of that paper, lean4-allman2011. So is the correctness of Lafond and Scornavacca's
+  reduction from Cyclic Ordering, the core of the NP-hardness of the problem.
 - Nothing is assumed. `lake build` succeeds with no `sorry` outside the Challenge's statements, no
   `axiom` and no `native_decide`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library,
   and of the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
@@ -55,6 +57,8 @@ Status of the formalization:
 | --- | --- | --- | --- | --- |
 | No anomalous unrooted gene tree on four taxa: for a binary species tree on four taxa, the matching unrooted gene tree is strictly more probable than every other unrooted topology | Proof of Theorem 2, "Unrooted quartet trees do not have anomaly zones (Degnan, 2013)" | J. H. Degnan, Syst. Biol. 62 (2013) 574-590 | [`External.Degnan2013.unrootedDist_lt_matching`](../../Astral/External/Degnan2013/FourTaxa.lean#L117) | The argument of Allman, Degnan, Rhodes 2011, Section 4.1: the four-taxon unrooted probabilities `1 - (2/3)e^{-t}` against `(1/3)e^{-t}`, from lean4-allman2011. Degnan derives the fact from the most probable rooted gene tree (p. 574), which alone does not compare unrooted probabilities |
 | Marginalization: the gene trees restricted to a set of taxa follow the multispecies coalescent on the restricted species tree | Proof of Theorem 2, implicitly: Degnan's statement is applied to each set of four species | E. S. Allman, J. H. Degnan, J. A. Rhodes, J. Math. Biol. 62 (2011) 833-862, Lemma 5 | [`External.Allman2011.lemma5`](../../Astral/External/Allman2011/Lemma5.lean#L27) | The source's argument, in lean4-allman2011 ([`Allman2011.lemma5`](https://github.com/formal-phylogenetics/lean4-allman2011/blob/d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78/Allman2011/Identifiability/Lemma5.lean#L56)) |
+| A linear ordering satisfies a triple `(a, b, c)` of distinct elements exactly when two of `a < b`, `b < c`, `c < a` hold in it | The reduction below | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Lemma 1 | [`External.LafondScornavacca2019.isCyclic_iff`](../../Astral/External/LafondScornavacca2019/Construction.lean#L38) | The source's case check |
+| The reduction from Cyclic Ordering: an instance with `m` triples on `n` elements is satisfiable exactly when some binary tree shares at least `K_wz + K_out + 4m\|W\|\|Z\|` quartet trees, with multiplicity, with the six augmented caterpillars of each triple | Section 2, the NP-hardness of the problem, which the paper cites from Jiang et al. 2001 (E1); stated for the paper's score in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54) | Lafond, Scornavacca 2019, Theorem 1 | [`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200) | The source's construction and counts, with rooted caterpillars of `N > 6mn⁴` leaves for `W` and `Z`. For the converse, in place of the source's Lemma 3 (every optimal tree is a `(W, Z)`-augmented caterpillar), the relation `wx\|yz` of any tree is a strict partial order, whose linear extension gives the source's ordering (Section 11) |
 
 ### Standard facts used without citation
 
@@ -99,7 +103,9 @@ open since it was posed in 2008", and prove it NP-hard by a reduction from Cycli
 for binary input trees.
 
 The claim is true, but the cited work does not prove it; the first proof is Lafond and
-Scornavacca's. It is not formalized yet (Section 9); its formalization follows their proof.
+Scornavacca's. Their reduction is proved, for the paper's score, in [`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54);
+the NP-hardness of Cyclic Ordering and the polynomial-time computability of the reduction, which
+turn it into the claim, are not formalized (Section 9).
 
 ### E2. Section 2, the input of MQSST: "set `T` of unrooted gene trees"
 
@@ -364,10 +370,11 @@ from the text, since the paper has no TeX source), except the differences record
 
 ## 9. Not formalized
 
-- The NP-hardness of MQSST (Section 2, E1). Its formalization is planned in three layers: the
-  reduction of Lafond and Scornavacca from Cyclic Ordering with its correctness; the NP-hardness of
-  Cyclic Ordering (Galil and Megiddo 1977); and a framework of polynomial-time reductions, which no
-  Lean library on this project's versions of Lean and Mathlib provides.
+- The NP-hardness of MQSST (Section 2, E1), in part. The reduction of Lafond and Scornavacca from
+  Cyclic Ordering is proved correct ([`Astral.cyclicOrdering_iff`](../../Astral/Approach/Hardness.lean#L54)). Not formalized: the NP-hardness
+  of Cyclic Ordering (Galil and Megiddo 1977), and a framework of polynomial-time reductions in which
+  the reduction's map is computable in polynomial time, which no Lean library on this project's
+  versions of Lean and Mathlib provides.
 - The experiments and their discussion (Sections 3 and 4, and the supplement's Sections 2 and 3), the
   heuristics for enlarging `X`, and the supplement's remark after Corollary 1 that the running time
   "is better expressed as a function of the number of distinct tripartitions", which states no
@@ -561,13 +568,22 @@ Neither builds on the paper, nor the paper on them; neither solves MQSST exactly
   ([`Phylogenetics.IsHierarchy.card_filter_isAnchorOf`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L427) in lean4-phylogenetics, and the bound
   [`Astral.card_filter_isAnchorOf_le`](../../Astral/Approach/Recursion.lean#L423) for any rooted tree); the formalization follows the paper's
   route through Lemma 1.
+- Lafond and Scornavacca's Theorem 1 without their Lemma 3. The converse of the reduction takes an
+  optimal tree, shows by Lemma 3 (a page of their appendix, with leaf removal and regrafting) that it
+  is a `(W, Z)`-augmented caterpillar, and orders the elements along it. Any tree `M` will do: for
+  leaves `w` of `W` and `z` of `Z`, the relation "`M` displays `wx|yz`" is a strict partial order on
+  the elements, since two sides of `M` that hold `w` and avoid `z` are nested. If no ordering
+  satisfies the triples, a linear extension of it and their Lemma 1 give a triple with at most one
+  of its pairs in the order, which bounds the in-quartets as in their proof; the quartet trees with
+  two leaves of `W` or of `Z` that `M` shares with a gene tree are at most those of the gene tree.
+  This is the formalization's proof ([`External.LafondScornavacca2019.reduction`](../../Astral/External/LafondScornavacca2019/Reduction.lean#L200)), and it bounds the
+  score of every tree, not only of the optimal ones.
 
 ### The formalization
 
-- The NP-hardness of MQSST (Section 9): the reduction of Lafond and Scornavacca, with its key lemma
-  that every optimal tree of the constructed instance is an augmented caterpillar, needs the removal
-  of leaves and the grafting of subtrees on split families, which lean4-phylogenetics does not have
-  yet; then the NP-hardness of Cyclic Ordering and a framework of polynomial-time reductions.
+- The NP-hardness of MQSST (Section 9): the NP-hardness of Cyclic Ordering, by Galil and Megiddo's
+  reduction from 3-SAT, and a framework of polynomial-time reductions, in which the map of
+  Lafond and Scornavacca's reduction is computable in polynomial time.
 - [`Astral/Basic/`](../../Astral/Basic) holds two lemmas on finite sets and binomial coefficients, candidates for Mathlib.
 - The tripartitions of a binary tree, Lemma 1, the count `F(a, b, c)`, `QI`, the weight formula and
   the correspondence between the nodes of rooted and unrooted trees serve every paper of the ASTRAL

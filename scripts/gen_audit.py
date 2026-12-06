@@ -2,12 +2,14 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`Astral/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree, Allman2011), whose proofs the audit must
-see too: the module system hides them from a plain `import`.
+libraries it requires (Phylogenetics, PhyloSpeciesTree, Allman2011, Complexity), whose proofs the
+audit must see too: the module system hides them from a plain `import`. Each library is where
+`lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 Run from the repository root: python3 scripts/gen_audit.py [--check]
 """
 from pathlib import Path
+import json
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -15,7 +17,15 @@ TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'Astral'
 SOLUTIONS = ['Astral.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
-            'Allman2011': 'Allman2011'}   # Lake package -> module root
+            'Allman2011': 'Allman2011', 'Complexity': 'Complexity'}   # Lake package -> module root
+
+
+def package_dir(name):
+    manifest = json.loads((ROOT / 'lake-manifest.json').read_text())
+    for p in manifest['packages']:
+        if p['name'] == name and p['type'] == 'path':
+            return (ROOT / p['dir']).resolve()
+    return ROOT / '.lake' / 'packages' / name
 
 
 def modules(base, root):
@@ -26,7 +36,7 @@ def modules(base, root):
 def main():
     mods = modules(ROOT, OWN) + SOLUTIONS
     for package, root in REQUIRED.items():
-        mods += modules(ROOT / '.lake' / 'packages' / package, root)
+        mods += modules(package_dir(package), root)
     text = TEMPLATE.replace('-- IMPORTS --', '\n'.join(f'import all {m}' for m in mods))
     path = ROOT / 'scripts' / 'Audit.lean'
     if '--check' in sys.argv[1:]:

@@ -13,9 +13,9 @@ problem in polynomial time (Theorem 1) and that ASTRAL is statistically consiste
 multispecies coalescent (Theorem 2).
 
 Every mathematical claim of the paper and of its supplement is formalized and proved, by the paper's
-own arguments, except the NP-hardness of MQSST, which the paper cites and whose formalization is
-planned (below). The results that the proofs take from other works are proved too. Nothing is
-assumed. The paper belongs to the hub
+own arguments, except the NP-hardness of MQSST, which the paper cites: of its proof, the reduction
+of Lafond and Scornavacca from Cyclic Ordering is proved, and the rest is not formalized (below).
+The results that the proofs take from other works are proved too, and no result is assumed. The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
 [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -29,7 +29,7 @@ the collection rooted at
 | Theorem 1: ASTRAL solves MQSST; `O(n²x²k)`, and `O(n⁴k³)` in default mode | Proved, the running times as counts of operations; under the hypothesis that some binary tree draws from `X` (E5) |
 | Theorem 2: statistical consistency, exact and in default mode | Proved, for binary species trees (E6) |
 | Supplement, Section 1: Lemma 1, `F(a, b, c)`, `C(A)`, `QI`, `W(N)`, Theorem 1 and Corollary 1 | Proved; the descriptions of "mapped" and of `QI` refuted (E4, E9) |
-| Section 2: "This optimization problem is NP-hard" | Not formalized: planned (below) |
+| Section 2: "This optimization problem is NP-hard" | In part: the reduction from Cyclic Ordering is proved; the NP-hardness of Cyclic Ordering and the polynomial-time computability of the reduction are not formalized (below) |
 | Sections 3 and 4: experiments | Not mathematical claims |
 
 ## Main results
@@ -59,11 +59,17 @@ known values.
 
 ## The NP-hardness of MQSST
 
-The paper cites the NP-hardness of the problem (E1). Its formalization is planned in three layers:
-the reduction of Lafond and Scornavacca (Theoretical Computer Science 2019) from Cyclic Ordering to
-Weighted Quartet Consensus, which is MQSST with all bipartitions, with its correctness; the
-NP-hardness of Cyclic Ordering (Galil and Megiddo 1977); and a framework of polynomial-time
-reductions, which no Lean library on this project's versions of Lean and Mathlib provides.
+The paper cites the NP-hardness of the problem (E1), whose proof is Lafond and Scornavacca's
+(Theoretical Computer Science 2019, Theorem 1): a reduction from Cyclic Ordering to Weighted
+Quartet Consensus, which is MQSST with all bipartitions. Its correctness is proved for the paper's
+score: an instance of Cyclic Ordering is satisfiable exactly when some binary tree reaches the
+threshold against the reduction's gene trees ([`Astral.cyclicOrdering_iff`](Astral/Approach/Hardness.lean#L54), from
+[`External.LafondScornavacca2019.reduction`](Astral/External/LafondScornavacca2019/Reduction.lean#L200)). The proof bounds the score of every tree directly,
+without their lemma that optimal trees are augmented caterpillars (the report, Section 11).
+
+Not formalized: the NP-hardness of Cyclic Ordering (Galil and Megiddo 1977), and a framework of
+polynomial-time reductions in which the reduction's map is computable in polynomial time, which no
+Lean library on this project's versions of Lean and Mathlib provides.
 
 ## What the audit found
 
